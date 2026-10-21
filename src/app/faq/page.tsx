@@ -49,9 +49,9 @@ const faqCategories = [
                 answer: "Yes. Some individuals with normal BMI still have metabolic dysfunction and complications related to ectopic fat deposition (metabolically unhealthy normal weight). Conversely, some obese individuals have minimal complications. ABCD classification accounts for these scenarios better than BMI alone."
             },
             {
-                question: "Who developed the ABCD framework?",
-                schemaAnswer: "The ABCD (Adiposity-Based Chronic Disease) framework was proposed by Dr. Ashish Kalla. The framework is supported through abcd.health and the integrated medical education platform imedi.health, providing comprehensive resources for healthcare professionals.",
-                answer: "The ABCD (Adiposity-Based Chronic Disease) framework was proposed by Dr. Ashish Kalla. The framework is supported through abcd.health and the integrated medical education platform imedi.health, providing comprehensive resources for healthcare professionals and patients seeking evidence-based management of adiposity-related complications."
+                question: "Who introduced the term Adiposity-Based Chronic Disease?",
+                schemaAnswer: "AACE and the American College of Endocrinology introduced Adiposity-Based Chronic Disease (ABCD) as a diagnostic term. This site provides educational material about ABCD.",
+                answer: "AACE and the American College of Endocrinology introduced Adiposity-Based Chronic Disease (ABCD) as a diagnostic term. This site provides educational material about ABCD."
             }
         ]
     },

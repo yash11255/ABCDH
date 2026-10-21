@@ -40,7 +40,7 @@ export function jsonLd(payload: unknown) {
 
 export function organizationNode() {
   return {
-    "@type": "MedicalOrganization",
+    "@type": "Organization",
     "@id": SCHEMA_IDS.organization,
     name: "ABCD Health",
     alternateName: ["ABCD Clinical Portal", "Adiposity-Based Chronic Disease Health"],
@@ -51,11 +51,8 @@ export function organizationNode() {
     },
     image: absoluteUrl(LOGO_PATH),
     description:
-      "ABCD Health is a medical education and clinical framework resource for adiposity-based chronic disease, metabolic health assessment, staging, and complication-centric care.",
-    medicalSpecialty: ["Endocrinology", "Metabolic health", "Obesity medicine"],
-    founder: {
-      "@id": SCHEMA_IDS.founder,
-    },
+      "ABCD Health provides educational information about adiposity-based chronic disease and related health conditions.",
+    founder: { "@id": SCHEMA_IDS.founder },
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -90,13 +87,17 @@ export function personNode() {
     "@type": "Person",
     "@id": SCHEMA_IDS.founder,
     name: "Dr. Ashish Kalla",
+    identifier: {
+      "@type": "PropertyValue",
+      propertyID: "Medical Council of India registration number",
+      value: "08/33770",
+      description: "Medical Council of India (MCI), registered in 2008; status: Active",
+    },
     honorificPrefix: "Dr.",
     url: absoluteUrl("/dr-ashish-kalla"),
-    jobTitle: [
-      "Senior Consultant - Internal Medicine",
-      "Metabolic Health Specialist",
-      "Senior Longevity Consultant",
-    ],
+    image: absoluteUrl("/dr-ashish-kalla-profile.jpeg"),
+    sameAs: ["https://drashishkalla.com/about-us"],
+    jobTitle: "Longevity, Metabolic Health and Internal Medicine Specialist",
     hasCredential: [
       {
         "@type": "EducationalOccupationalCredential",
@@ -104,32 +105,21 @@ export function personNode() {
       },
       {
         "@type": "EducationalOccupationalCredential",
-        name: "DNB (Internal Medicine)",
+        name: "DNB (General Medicine)",
       },
       {
         "@type": "EducationalOccupationalCredential",
-        name: "ECFMG (USA)",
-      },
-      {
-        "@type": "EducationalOccupationalCredential",
-        name: "Fellowship in Endocrinology & Diabetic Complications (USA)",
-      },
-      {
-        "@type": "EducationalOccupationalCredential",
-        name: "Fellowship in Gastroenterology (USA)",
-      },
-      {
-        "@type": "EducationalOccupationalCredential",
-        name: "MRCP (UK)",
+        name: "FCCM",
       },
     ],
     knowsAbout: [
       "Internal medicine",
       "Metabolic health",
-      "Endocrinology",
-      "Diabetic complications",
-      "Gastroenterology",
-      "Longevity medicine",
+      "Diabetes",
+      "Obesity",
+      "Thyroid conditions",
+      "Hypertension",
+      "Preventive medicine",
       "Adiposity-Based Chronic Disease",
     ],
     affiliation: {
@@ -407,7 +397,7 @@ export function doctorProfileGraph() {
   const path = "/dr-ashish-kalla";
   const name = "Dr. Ashish Kalla";
   const description =
-    "Profile of Dr. Ashish Kalla, Senior Consultant in Internal Medicine, Metabolic Health Specialist, and Senior Longevity Consultant.";
+    "Profile of Dr. Ashish Kalla, a Longevity, Metabolic Health and Internal Medicine Specialist in Gurugram with more than 20 years of clinical experience.";
 
   return {
     "@context": "https://schema.org",

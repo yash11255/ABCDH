@@ -7,7 +7,7 @@ import { collectionPageGraph, faqPageNode, jsonLd } from '@/lib/schema';
 import { buildSeoMetadata } from '@/lib/seo';
 
 const RESOURCES_TITLE = "Clinical Resources | ABCD Health";
-const RESOURCES_DESCRIPTION = "Tools, guidelines, and resources for clinical management of ABCD-related complications, from Dr. Ashish Kalla's ABCD framework.";
+const RESOURCES_DESCRIPTION = "Tools, guidelines, and educational resources for understanding ABCD-related complications.";
 
 export const metadata = buildSeoMetadata({
   title: RESOURCES_TITLE,
@@ -184,7 +184,7 @@ export default function Resources() {
               Clinical Resources
             </h1>
             <p className="text-lg text-slate-300 max-w-3xl leading-relaxed">
-              Comprehensive tools, guidelines, and educational resources to support evidence-based clinical implementation of the ABCD framework developed by Dr. Ashish Kalla. Access additional resources at <a href="https://www.abcd.health" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">abcd.health</a> and <a href="https://imedi.health" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">imedi.health</a>.
+              Educational resources about Adiposity-Based Chronic Disease, a term introduced by AACE and the American College of Endocrinology. Read the <a href="https://pro.aace.com/clinical-guidance/2017-position-statement-adiposity-based-chronic-disease-new-diagnostic-term" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">AACE position statement</a> for its origin.
             </p>
           </div>
         </section>

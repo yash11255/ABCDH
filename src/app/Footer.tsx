@@ -172,7 +172,7 @@ export default function ABCDFooter() {
           </div>
           
           <p className="text-xs text-slate-500 leading-relaxed">
-            © 1998-{new Date().getFullYear()} ABCD Precision Health Foundation for Medical Education and Research. All rights reserved. The ABCD (Adiposity-Based Chronic Disease) framework was developed by Dr. Ashish Kalla. For more information, visit <a href="https://www.abcd.health" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">abcd.health</a> and <a href="https://imedi.health" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">imedi.health</a>. Any use of this site constitutes your agreement to the Terms and Conditions and Privacy Policy linked above.
+            © {new Date().getFullYear()} ABCD Health. Adiposity-Based Chronic Disease was introduced as a diagnostic term by AACE and the American College of Endocrinology. <a href="https://pro.aace.com/clinical-guidance/2017-position-statement-adiposity-based-chronic-disease-new-diagnostic-term" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">Read the AACE position statement</a>.
           </p>
         </div>
       </div>

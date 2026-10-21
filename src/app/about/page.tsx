@@ -161,7 +161,7 @@ export default function About() {
                     ABCD divides adiposity-related disease into four stages based on the type and severity of complications, allowing clinicians to deliver more targeted, evidence-based care.
                   </p>
                   <p className="mb-4">
-                    The ABCD framework was proposed by <strong>Dr. Ashish Kalla</strong>, who developed this innovative classification system to better address the complex pathophysiology of adiposity-related chronic disease. This work is supported through <a href="https://www.abcd.health" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">abcd.health</a> and the integrated medical education platform <a href="https://imedi.health" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">imedi.health</a>.
+                    Adiposity-Based Chronic Disease (ABCD) was introduced as a diagnostic term by AACE and the American College of Endocrinology. This site offers educational information about the concept. <a href="https://pro.aace.com/clinical-guidance/2017-position-statement-adiposity-based-chronic-disease-new-diagnostic-term" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">Read the AACE position statement</a>.
                   </p>
                 </div>
 
