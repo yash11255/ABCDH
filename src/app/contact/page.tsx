@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Instagram, Mail, Phone, MapPin, ChevronRight } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../Footer';
+import WhatsAppInquiryForm from '../components/WhatsAppInquiryForm';
 import { contactPageGraph, jsonLd } from '@/lib/schema';
 import { buildSeoMetadata } from '@/lib/seo';
 
@@ -136,11 +137,12 @@ export default function Contact() {
             <div className="lg:w-7/12">
               <h2 className="text-3xl font-serif text-slate-900 mb-8 pb-2 border-b border-slate-200">Send an Inquiry</h2>
               
-              <form className="space-y-6">
+              <WhatsAppInquiryForm className="space-y-6" subject="Contact enquiry">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-bold text-slate-900 mb-2">First Name *</label>
                     <input
+                      name="firstName"
                       type="text"
                       required
                       className="w-full px-4 py-2 border border-slate-300 rounded-sm focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
@@ -149,6 +151,7 @@ export default function Contact() {
                   <div>
                     <label className="block text-sm font-bold text-slate-900 mb-2">Last Name *</label>
                     <input
+                      name="lastName"
                       type="text"
                       required
                       className="w-full px-4 py-2 border border-slate-300 rounded-sm focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
@@ -160,6 +163,7 @@ export default function Contact() {
                   <div>
                     <label className="block text-sm font-bold text-slate-900 mb-2">Email Address *</label>
                     <input
+                      name="email"
                       type="email"
                       required
                       className="w-full px-4 py-2 border border-slate-300 rounded-sm focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
@@ -168,6 +172,7 @@ export default function Contact() {
                   <div>
                     <label className="block text-sm font-bold text-slate-900 mb-2">Phone Number</label>
                     <input
+                      name="phone"
                       type="tel"
                       placeholder="+91 81309 06807"
                       className="w-full px-4 py-2 border border-slate-300 rounded-sm focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
@@ -177,7 +182,7 @@ export default function Contact() {
 
                 <div>
                   <label className="block text-sm font-bold text-slate-900 mb-2">Inquiry Type *</label>
-                  <select required className="w-full px-4 py-2 border border-slate-300 rounded-sm focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700 bg-white">
+                  <select name="inquiryType" required className="w-full px-4 py-2 border border-slate-300 rounded-sm focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700 bg-white">
                     <option value="">Select a subject...</option>
                     <option value="clinical">Clinical Question</option>
                     <option value="support">Patient Support</option>
@@ -191,6 +196,7 @@ export default function Contact() {
                 <div>
                   <label className="block text-sm font-bold text-slate-900 mb-2">Message *</label>
                   <textarea
+                    name="message"
                     required
                     rows={6}
                     className="w-full px-4 py-2 border border-slate-300 rounded-sm focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700 resize-none"
@@ -200,13 +206,13 @@ export default function Contact() {
 
                 <div className="pt-4">
                   <button type="submit" className="bg-blue-700 text-white px-8 py-3 font-bold rounded-sm hover:bg-blue-800 transition-colors">
-                    Submit Inquiry
+                    Continue to WhatsApp
                   </button>
                   <p className="text-xs text-slate-500 mt-4">
                     For medical emergencies, please call 911 or go to your nearest emergency department. Do not submit personal health information (PHI) through this form.
                   </p>
                 </div>
-              </form>
+              </WhatsAppInquiryForm>
             </div>
 
             {/* Right Column: Directory & Info */}

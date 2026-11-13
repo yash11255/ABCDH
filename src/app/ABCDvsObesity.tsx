@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Microscope, Activity, Globe, ChevronRight, Plus, Scan, ArrowRight, Mail } from 'lucide-react';
+import WhatsAppInquiryForm from './components/WhatsAppInquiryForm';
 
 const abcdFramework = [
   { id: 'metabolic', title: 'Metabolic Drivers', subtitle: 'Insulin & Lipid Pathways', img: 'https://images.unsplash.com/photo-1576086213369-97a306d36557?q=80&w=800' },
@@ -160,25 +161,25 @@ export default function AdvancedMedicalMasonry() {
               </div>
             </div>
 
-            <form className="space-y-6">
+            <WhatsAppInquiryForm className="space-y-6" subject="Clinical integration enquiry">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label className="text-[10px] uppercase tracking-widest font-black text-slate-400 ml-1">Full Name</label>
-                  <input type="text" placeholder="Dr. John Doe" className="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 text-sm focus:ring-2 focus:ring-blue-600/10 transition-all outline-none text-slate-900" />
+                  <input name="fullName" type="text" required placeholder="Dr. John Doe" className="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 text-sm focus:ring-2 focus:ring-blue-600/10 transition-all outline-none text-slate-900" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-[10px] uppercase tracking-widest font-black text-slate-400 ml-1">Email Address</label>
-                  <input type="email" placeholder="you@example.com" className="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 text-sm focus:ring-2 focus:ring-blue-600/10 transition-all outline-none text-slate-900" />
+                  <input name="email" type="email" required placeholder="you@example.com" className="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 text-sm focus:ring-2 focus:ring-blue-600/10 transition-all outline-none text-slate-900" />
                 </div>
               </div>
               <div className="space-y-2">
                 <label className="text-[10px] uppercase tracking-widest font-black text-slate-400 ml-1">Message / Inquiry</label>
-                <textarea rows={4} placeholder="How can we help your clinical practice?" className="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 text-sm focus:ring-2 focus:ring-blue-600/10 transition-all outline-none text-slate-900 resize-none"></textarea>
+                <textarea name="message" required rows={4} placeholder="How can we help your clinical practice?" className="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 text-sm focus:ring-2 focus:ring-blue-600/10 transition-all outline-none text-slate-900 resize-none"></textarea>
               </div>
               <button className="group w-full bg-slate-900 text-white py-5 rounded-2xl font-bold uppercase tracking-[0.3em] text-[10px] flex items-center justify-center gap-3 hover:bg-blue-600 transition-all shadow-xl shadow-slate-900/10">
-                Submit Inquiry <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                Continue to WhatsApp <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
               </button>
-            </form>
+            </WhatsAppInquiryForm>
           </div>
         </div>
       </div>

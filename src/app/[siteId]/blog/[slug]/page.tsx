@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "../../../components/Header";
 import Footer from "../../../Footer";
+import BlogLeadPopup from "../../../components/BlogLeadPopup";
 import {
+  DEFAULT_SITE_ID,
   buildBlogListPath,
   buildBlogPostPath,
   fetchAllBlogSlugsForSite,
@@ -221,6 +223,7 @@ export default async function SiteBlogPostPage({ params }: PageProps) {
           </div>
         </article>
       </main>
+      {siteId === DEFAULT_SITE_ID && <BlogLeadPopup brand="ABCD Health" postTitle={post.title} whatsappNumber="918130906807" />}
       <Footer />
     </>
   );
