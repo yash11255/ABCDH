@@ -13,13 +13,11 @@ import { getSeoTopicSlugs } from "@/lib/seo-content";
 export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const siteIds = getConfiguredSiteIds();
 
   const staticEntries: MetadataRoute.Sitemap = [
     {
       url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.abcd.health"}`,
-      lastModified: now,
       changeFrequency: "daily",
       priority: 1,
     },
@@ -46,7 +44,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     staticEntries.push({
       url: `${siteBase}${buildBlogListPath(siteId)}`,
-      lastModified: now,
       changeFrequency: "hourly",
       priority: 0.8,
     });
@@ -54,7 +51,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const route of staticRoutes) {
       staticEntries.push({
         url: `${siteBase}${route}`,
-        lastModified: now,
         changeFrequency: "weekly",
         priority: 0.6,
       });
@@ -63,7 +59,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const route of lowPriorityRoutes) {
       staticEntries.push({
         url: `${siteBase}${route}`,
-        lastModified: now,
         changeFrequency: "yearly",
         priority: 0.3,
       });
@@ -78,7 +73,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const slug of mergedBlogSlugs) {
       staticEntries.push({
         url: `${siteBase}${buildBlogPostPath(siteId, slug)}`,
-        lastModified: now,
         changeFrequency: "daily",
         priority: 0.7,
       });
