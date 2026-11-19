@@ -6,7 +6,7 @@ import HeroSection from "./HeroSection";
 import WhatIsABCD from "./WhatIsABCD";
 import ABCDvsObesity from "./ABCDvsObesity";
 import Footer from "./Footer";
-import { faqPageNode, jsonLd } from "@/lib/schema";
+import { jsonLd, medicalPageGraph } from "@/lib/schema";
 import { buildSeoMetadata } from "@/lib/seo";
 
 const HOME_TITLE = "Adiposity-Based Chronic Disease | ABCD Health";
@@ -48,6 +48,21 @@ const homepageFaqs = [
   },
 ];
 
+const homepageSchema = medicalPageGraph({
+  path: "/",
+  name: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  faqs: homepageFaqs,
+  breadcrumbs: [],
+  mainContentOfPage: [
+    "Adiposity-Based Chronic Disease overview",
+    "Four-stage ABCD model",
+    "Diagnostic precision across systemic drivers",
+    "ABCD Topic Hub",
+    "Frequently asked questions",
+  ],
+});
+
 export default function Home() {
   return (
     <>
@@ -55,14 +70,7 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: jsonLd(
-            faqPageNode(
-              "/",
-              "Adiposity-Based Chronic Disease | ABCD Health",
-              homepageFaqs,
-              "Learn why obesity is a disease through the adiposity-based chronic disease framework.",
-            ),
-          ),
+          __html: jsonLd(homepageSchema),
         }}
       />
       <HeroSection />

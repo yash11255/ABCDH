@@ -9,7 +9,7 @@ import { buildSeoMetadata } from '@/lib/seo';
 
 export const metadata = buildSeoMetadata({
   title: "Contact Us | ABCD Health",
-  description: "Contact ABCD Health for clinical inquiries, patient portal support, careers, and partnership questions about the ABCD framework.",
+  description: "Contact ABCD Health for ABCD framework questions, educational resource support, careers, and partnership inquiries.",
   canonicalPath: '/contact',
   type: 'website',
 });
@@ -53,9 +53,9 @@ export default function Contact() {
 
   const departments = [
     {
-      name: "Clinical Inquiries",
+      name: "Framework Inquiries",
       email: "abcdhealth0@gmail.com",
-      description: "Questions about ABCD staging, management, and clinical implementation."
+      description: "Educational questions about ABCD staging concepts, resources, and clinical framework references."
     },
     {
       name: "Patient Portal Support",
@@ -184,8 +184,8 @@ export default function Contact() {
                   <label className="block text-sm font-bold text-slate-900 mb-2">Inquiry Type *</label>
                   <select name="inquiryType" required className="w-full px-4 py-2 border border-slate-300 rounded-sm focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700 bg-white">
                     <option value="">Select a subject...</option>
-                    <option value="clinical">Clinical Question</option>
-                    <option value="support">Patient Support</option>
+                    <option value="clinical">ABCD Framework Question</option>
+                    <option value="support">Educational Resource Support</option>
                     <option value="careers">Careers & HR</option>
                     <option value="technical">Technical Support</option>
                     <option value="partnership">Partnership Inquiry</option>
@@ -209,7 +209,7 @@ export default function Contact() {
                     Continue to WhatsApp
                   </button>
                   <p className="text-xs text-slate-500 mt-4">
-                    For medical emergencies, please call 911 or go to your nearest emergency department. Do not submit personal health information (PHI) through this form.
+                    For medical emergencies, please call 112 or visit your nearest emergency department. Do not submit personal health information (PHI) through this form.
                   </p>
                 </div>
               </WhatsAppInquiryForm>
@@ -224,7 +224,7 @@ export default function Contact() {
                   <Phone size={20} className="text-blue-700" /> Need Immediate Support?
                 </h3>
                 <p className="text-slate-700 text-sm leading-relaxed mb-4">
-                  For urgent clinical questions or immediate technical issues, please call during business hours.
+                  For urgent questions about portal resources or immediate technical issues, please call during business hours.
                 </p>
                 <a href="tel:+918130906807" className="text-blue-700 font-bold hover:underline text-lg">
                   +91 81309 06807
@@ -262,16 +262,16 @@ export default function Contact() {
                   How long does it take to get a response?
                 </h3>
                 <p className="text-sm text-slate-700 leading-relaxed pl-6">
-                  We aim to respond to all inquiries within 24 hours during business days. Urgent clinical questions submitted via the portal may be prioritized.
+                  We aim to respond to all educational and portal inquiries within 24 hours during business days.
                 </p>
               </div>
               <div>
                 <h3 className="font-bold text-slate-900 mb-2 flex items-start gap-2">
                   <ChevronRight className="text-blue-700 mt-0.5 shrink-0" size={18} />
-                  Can I schedule a clinical consultation?
+                  Can I ask questions about the ABCD framework?
                 </h3>
                 <p className="text-sm text-slate-700 leading-relaxed pl-6">
-                  Yes. Please use the contact form and select "Clinical Question" to request a consultation. Our scheduling team will follow up.
+                  Yes. ABCD Health is an educational clinical portal—select &ldquo;ABCD Framework Question&rdquo; in the inquiry form above for questions on ABCD staging concepts, guidelines, or educational resources. Individual medical diagnosis is not provided through this form.
                 </p>
               </div>
               <div>

@@ -130,9 +130,9 @@ const StagesDetails = () => {
               An educational overview of adiposity-related complications and clinical assessment beyond BMI. ABCD terminology was introduced by AACE and the American College of Endocrinology. <a href="https://pro.aace.com/clinical-guidance/2017-position-statement-adiposity-based-chronic-disease-new-diagnostic-term" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">Read the AACE position statement</a>.
             </p>
             <div className="flex gap-4">
-              <button className="bg-blue-700 hover:bg-blue-800 text-white px-6 py-3 font-semibold rounded-sm transition-colors">
+              <Link href="/resources" className="bg-blue-700 hover:bg-blue-800 text-white px-6 py-3 font-semibold rounded-sm transition-colors">
                 View Clinical Guidelines
-              </button>
+              </Link>
             </div>
           </div>
         </section>

@@ -1,5 +1,3 @@
-"use client";
-
 import React from 'react';
 import Link from 'next/link';
 import { Mail, Phone, MapPin, Linkedin, Twitter, Facebook, Youtube, Instagram, Activity } from 'lucide-react';
@@ -21,9 +19,9 @@ export default function ABCDFooter() {
             <Activity size={20} className="text-white" />
           </div>
           <div className="flex flex-col">
-            <h2 className="text-lg font-serif tracking-tight leading-none uppercase text-slate-900">
+            <span className="text-lg font-serif tracking-tight leading-none uppercase text-slate-900">
               ABCD <span className="font-light italic text-blue-600">Clinical Portal</span>
-            </h2>
+            </span>
             <p className="text-[8px] uppercase tracking-[0.4em] font-bold mt-1 text-slate-500">
               Adiposity-Based Chronic Disease
             </p>
@@ -47,7 +45,7 @@ export default function ABCDFooter() {
         </div>
 
         {/* Main Directory: The "Fat Footer" Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 border-b border-slate-300 pb-12 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 border-b border-slate-300 pb-12 mb-8">
           
           {/* Column 1 */}
           <div>

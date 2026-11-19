@@ -26,6 +26,73 @@ export type SeoTopicPage = {
   cta: string;
 };
 
+function formatAcronyms(value: string): string {
+  return value.replace(/\babcd\b/gi, "ABCD").replace(/\baace\b/gi, "AACE");
+}
+
+function toNounPhrase(keywordFocus: string): string {
+  const normalized = keywordFocus.trim().toLowerCase();
+  const overrides: Record<string, string> = {
+    "what is adiposity based chronic disease": "adiposity-based chronic disease",
+    "abcd disease explained": "ABCD disease",
+    "abcd model explained": "the ABCD model",
+    "is obesity a chronic disease": "obesity as a chronic disease",
+    "why obesity is a chronic disease": "obesity as a chronic disease",
+    "how is abcd different from obesity": "comparing ABCD and obesity",
+    "can abcd be reversed": "ABCD remission and complication improvement",
+  };
+
+  if (overrides[normalized]) {
+    return overrides[normalized];
+  }
+
+  return formatAcronyms(keywordFocus);
+}
+
+function buildPrimaryFaq(h1: string, keywordFocus: string, definition: string): SeoFaq {
+  const trimmedH1 = h1.trim();
+  const normalized = keywordFocus.trim().toLowerCase();
+  const formattedFocus = formatAcronyms(keywordFocus);
+
+  if (trimmedH1.endsWith("?")) {
+    return {
+      question: trimmedH1,
+      answer: `${definition} Within the ABCD framework, clinicians evaluate complication severity and metabolic health rather than body weight alone.`,
+    };
+  }
+
+  if (normalized === "why obesity is a chronic disease") {
+    return {
+      question: "Why is obesity recognized as a chronic disease?",
+      answer: `${definition} Within the ABCD framework, clinicians evaluate complication severity and metabolic health rather than body weight alone.`,
+    };
+  }
+
+  if (/explained$/i.test(normalized)) {
+    const subject = toNounPhrase(keywordFocus);
+    return {
+      question: `How is ${subject} explained in clinical care?`,
+      answer: `${definition} It describes adiposity-related chronic disease using clinical impact and complication severity rather than weight alone.`,
+    };
+  }
+
+  if (
+    /\b(symptoms|diagnosis|treatment|prevention|guidelines|complications|lifestyle changes|diet plan|exercise|risk factors|early signs)\b/i.test(
+      normalized,
+    )
+  ) {
+    return {
+      question: `How does the ABCD framework guide ${formattedFocus}?`,
+      answer: `${definition} Care decisions prioritize metabolic markers and organ-system impact rather than weight category alone.`,
+    };
+  }
+
+  return {
+    question: `What does ${formattedFocus} mean?`,
+    answer: `${definition} It describes adiposity-related chronic disease using clinical impact and complication severity rather than weight alone.`,
+  };
+}
+
 const createTopic = (
   slug: string,
   seoTitle: string,
@@ -35,79 +102,79 @@ const createTopic = (
   definition: string,
   keywordFocus: string,
   relatedSlugs: string[],
-): SeoTopicPage => ({
-  slug,
-  seoTitle,
-  metaDescription,
-  h1,
-  heroSummary,
-  definition,
-  keyTakeaways: [
-    "ABCD focuses on health impact, not body size alone.",
-    "Early detection can reduce cardiometabolic risk.",
-    "Treatment combines medical care, nutrition, movement, and behavior change.",
-    "Long-term follow-up is essential because ABCD is a chronic condition.",
-  ],
-  sections: [
-    {
-      heading: `How ${keywordFocus} works in real life`,
-      subheading: "Why this matters for patients and families",
-      body:
-        "People often hear mixed messages about obesity and metabolic disease. ABCD gives a clearer model by looking at complications, organ impact, and progression over time. This approach helps patients understand the condition without blame and supports practical treatment planning.",
-      bullets: [
-        "Looks beyond weight and BMI-only thinking",
-        "Connects symptoms to real clinical risk",
-        "Encourages earlier, personalized intervention",
-      ],
-    },
-    {
-      heading: `Clinical approach to ${keywordFocus}`,
-      subheading: "What clinicians usually evaluate",
-      body:
-        "A complete ABCD review includes history, physical exam, blood markers, and complication screening. Providers identify disease stage and then match interventions to risk level, goals, and patient preferences.",
-      bullets: [
-        "Cardiometabolic markers: glucose, lipids, blood pressure",
-        "Complication review: liver, sleep, cardiovascular, endocrine",
-        "Lifestyle and social factors affecting treatment success",
-      ],
-    },
-    {
-      heading: "Long-term management",
-      subheading: "Sustainable care plan",
-      body:
-        "ABCD care is not a short-term program. It is continuous chronic disease management with regular reassessment. Clinical outcomes improve when patients receive ongoing education, clear follow-up milestones, and multidisciplinary support.",
-      bullets: [
-        "Track progress with measurable health markers",
-        "Adjust treatment when complications change",
-        "Maintain prevention plans to reduce relapse risk",
-      ],
-    },
-  ],
-  faqs: [
-    {
-      question: `What does ${keywordFocus} mean?`,
-      answer:
-        "It describes adiposity-related chronic disease using clinical impact and complication severity rather than weight alone.",
-    },
-    {
-      question: "Can this be managed without extreme diets?",
-      answer:
-        "Yes. Most care plans combine realistic nutrition changes, movement, medical guidance, and long-term monitoring.",
-    },
-    {
-      question: "Who should get evaluated?",
-      answer:
-        "Anyone with risk factors such as central adiposity, insulin resistance, hypertension, fatty liver, sleep apnea, or family history of metabolic disease.",
-    },
-    {
-      question: "Is this only for people with high BMI?",
-      answer:
-        "No. ABCD recognizes that people with lower BMI can still have harmful adiposity patterns and metabolic complications.",
-    },
-  ],
-  relatedSlugs,
-  cta: "Book a clinical evaluation to assess metabolic risk and create a personalized ABCD management plan.",
-});
+): SeoTopicPage => {
+  const topicPhrase = toNounPhrase(keywordFocus);
+
+  return {
+    slug,
+    seoTitle,
+    metaDescription,
+    h1,
+    heroSummary,
+    definition,
+    keyTakeaways: [
+      "ABCD focuses on health impact, not body size alone.",
+      "Early detection can reduce cardiometabolic risk.",
+      "Treatment combines medical care, nutrition, movement, and behavior change.",
+      "Long-term follow-up is essential because ABCD is a chronic condition.",
+    ],
+    sections: [
+      {
+        heading: `How ${topicPhrase} applies in real life`,
+        subheading: "Why this matters for patients and families",
+        body:
+          "People often hear mixed messages about obesity and metabolic disease. ABCD gives a clearer model by looking at complications, organ impact, and progression over time. This approach helps patients understand the condition without blame and supports practical treatment planning.",
+        bullets: [
+          "Looks beyond weight and BMI-only thinking",
+          "Connects symptoms to real clinical risk",
+          "Encourages earlier, personalized intervention",
+        ],
+      },
+      {
+        heading: `Clinical approach to ${topicPhrase}`,
+        subheading: "What clinicians usually evaluate",
+        body:
+          "A complete ABCD review includes history, physical exam, blood markers, and complication screening. Providers identify disease stage and then match interventions to risk level, goals, and patient preferences.",
+        bullets: [
+          "Cardiometabolic markers: glucose, lipids, blood pressure",
+          "Complication review: liver, sleep, cardiovascular, endocrine",
+          "Lifestyle and social factors affecting treatment success",
+        ],
+      },
+      {
+        heading: "Long-term management",
+        subheading: "Sustainable care plan",
+        body:
+          "ABCD care is not a short-term program. It is continuous chronic disease management with regular reassessment. Clinical outcomes improve when patients receive ongoing education, clear follow-up milestones, and multidisciplinary support.",
+        bullets: [
+          "Track progress with measurable health markers",
+          "Adjust treatment when complications change",
+          "Maintain prevention plans to reduce relapse risk",
+        ],
+      },
+    ],
+    faqs: [
+      buildPrimaryFaq(h1, keywordFocus, definition),
+      {
+        question: "Can this be managed without extreme diets?",
+        answer:
+          "Yes. Most care plans combine realistic nutrition changes, movement, medical guidance, and long-term monitoring.",
+      },
+      {
+        question: "Who should get evaluated?",
+        answer:
+          "Anyone with risk factors such as central adiposity, insulin resistance, hypertension, fatty liver, sleep apnea, or family history of metabolic disease.",
+      },
+      {
+        question: "Is this only for people with high BMI?",
+        answer:
+          "No. ABCD recognizes that people with lower BMI can still have harmful adiposity patterns and metabolic complications.",
+      },
+    ],
+    relatedSlugs,
+    cta: "Explore the four-stage ABCD framework and educational clinical resources to understand metabolic risk domains and prepare informed questions for your clinician.",
+  };
+};
 
 export const SEO_TOPIC_PAGES: SeoTopicPage[] = [
   createTopic(

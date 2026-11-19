@@ -8,22 +8,29 @@ import {
   DEFAULT_SITE_ID,
   fetchAllBlogSlugsForSite,
   fetchBlogPostBySlug,
+  formatPublishedDate,
   getPostAuthorName,
   getPostImage,
   processPostContent,
+  toIsoDateString,
 } from "@/lib/blog";
 import { getRequiredSeoBlogPost, getRequiredSeoBlogSlugs } from "@/lib/seo-blog-content";
 import { blogPostingGraph, jsonLd } from "@/lib/schema";
+import { buildSeoMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
-export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+function normalizeKeywords(keywords?: string[]): string[] {
+  if (!keywords?.length) return [];
+  return keywords.map((item) => item.trim()).filter(Boolean);
+}
+
 export async function generateStaticParams() {
-  const dynamicSlugs = await fetchAllBlogSlugsForSite(DEFAULT_SITE_ID);
+  const dynamicSlugs = await fetchAllBlogSlugsForSite(DEFAULT_SITE_ID, revalidate);
   const staticSlugs = getRequiredSeoBlogSlugs();
   const merged = Array.from(new Set([...dynamicSlugs, ...staticSlugs]));
   return merged.map((slug) => ({ slug }));
@@ -35,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!post) {
     return {
-      title: "Post not found",
+      title: "Post Not Found | ABCD Health",
       robots: {
         index: false,
         follow: false,
@@ -46,31 +53,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = post.metaTitle || post.title;
   const description = post.metaDescription || post.excerpt || "Clinical article";
   const image = getPostImage(post);
+  const canonicalPath = `/blog/${encodeURIComponent(post.slug)}`;
+  const publishedDate = toIsoDateString(post.publishedAt || post.createdAt);
+  const modifiedDate = toIsoDateString(post.updatedAt || post.publishedAt || post.createdAt);
+  const keywords = normalizeKeywords(post.keywords);
 
-  return {
+  return buildSeoMetadata({
     title,
     description,
-    alternates: {
-      canonical: `/blog/${slug}`,
-    },
-    openGraph: {
-      siteName: "ABCD Health",
-      title,
-      description,
-      url: `/blog/${slug}`,
-      images: [{ url: image, alt: post.title }],
-      type: "article",
-      locale: "en_US",
-      publishedTime: post.createdAt,
-      modifiedTime: post.updatedAt || post.createdAt,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [image],
-    },
-  };
+    canonicalPath,
+    type: "article",
+    image,
+    imageAlt: post.title,
+    publishedTime: publishedDate,
+    modifiedTime: modifiedDate,
+    keywords,
+  });
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
@@ -85,11 +83,19 @@ export default async function BlogPostPage({ params }: PageProps) {
   const title = post.metaTitle || post.title;
   const description = post.metaDescription || post.excerpt || "Clinical article";
   const authorName = getPostAuthorName(post);
+  const isDrKalla = authorName === "Dr. Ashish Kalla";
   const image = getPostImage(post);
+  const canonicalPath = `/blog/${encodeURIComponent(post.slug)}`;
 
-  const hasFaq = Array.isArray(post.faqs) && post.faqs.length > 0;
+  const publishedRaw = post.publishedAt || post.createdAt;
+  const publishedIso = toIsoDateString(publishedRaw);
+  const formattedDate = formatPublishedDate(publishedRaw);
+
+  const explicitFaqs = Array.isArray(post.faqs) && post.faqs.length > 0 ? post.faqs : [];
+  const schemaFaqs = explicitFaqs.length > 0 ? explicitFaqs : processed.faqs;
+
   const schema = blogPostingGraph({
-    path: `/blog/${slug}`,
+    path: canonicalPath,
     post,
     title,
     description,
@@ -97,9 +103,9 @@ export default async function BlogPostPage({ params }: PageProps) {
     image,
     breadcrumbs: [
       { name: "Blog", path: "/blog" },
-      { name: post.title, path: `/blog/${slug}` },
+      { name: post.title, path: canonicalPath },
     ],
-    faqs: hasFaq ? post.faqs || [] : [],
+    faqs: schemaFaqs,
   });
 
   return (
@@ -117,8 +123,29 @@ export default async function BlogPostPage({ params }: PageProps) {
               Back to blog
             </Link>
             <h1 className="mt-4 text-3xl font-serif leading-tight md:text-5xl">{post.title}</h1>
-            <div className="mt-4 text-sm text-slate-300">
-              {authorName} • {new Date(post.createdAt || Date.now()).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })} • {processed.readingTimeMinutes} min read
+            <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-300">
+              {isDrKalla ? (
+                <Link
+                  href="/dr-ashish-kalla"
+                  className="underline decoration-slate-400 underline-offset-2 transition-colors hover:text-white"
+                >
+                  Dr. Ashish Kalla, MBBS, DNB (General Medicine), FCCM · MCI Reg. 08/33770 (Active)
+                </Link>
+              ) : (
+                <span>{authorName}</span>
+              )}
+              {formattedDate && (
+                <>
+                  <span aria-hidden="true">•</span>
+                  {publishedIso ? (
+                    <time dateTime={publishedIso}>{formattedDate}</time>
+                  ) : (
+                    <span>{formattedDate}</span>
+                  )}
+                </>
+              )}
+              <span aria-hidden="true">•</span>
+              <span>{processed.readingTimeMinutes} min read</span>
             </div>
           </div>
         </section>
@@ -131,7 +158,8 @@ export default async function BlogPostPage({ params }: PageProps) {
                   src={image}
                   alt={post.title}
                   className="block h-auto w-full max-w-full object-contain"
-                  loading="lazy"
+                  loading="eager"
+                  fetchPriority="high"
                   decoding="async"
                 />
               </div>
@@ -144,11 +172,11 @@ export default async function BlogPostPage({ params }: PageProps) {
                 dangerouslySetInnerHTML={{ __html: processed.html }}
               />
 
-              {hasFaq && (
+              {explicitFaqs.length > 0 && (
                 <section className="mt-10 border border-slate-200 bg-slate-50 p-5">
                   <h2 className="text-xl font-serif text-slate-900">Frequently Asked Questions</h2>
                   <div className="mt-4 space-y-4">
-                    {(post.faqs || []).map((faq) => (
+                    {explicitFaqs.map((faq) => (
                       <div key={faq.question}>
                         <h3 className="text-base font-semibold text-slate-900">{faq.question}</h3>
                         <p className="mt-1 text-sm text-slate-700">{faq.answer}</p>

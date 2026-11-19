@@ -41,9 +41,9 @@ export default function Header() {
         {/* Logo Section */}
         <Link href="/" className="relative group flex items-center w-48 h-10 overflow-hidden">
           <div className={`absolute inset-0 flex flex-col justify-center transition-all duration-500 ease-in-out group-hover:opacity-0 group-hover:-translate-y-2`}>
-            <h2 className="text-base font-serif tracking-tight leading-none text-slate-900">
+            <span className="text-base font-serif tracking-tight leading-none text-slate-900">
               <span className="font-light italic text-blue-600">ABCD</span> HEALTH
-            </h2>
+            </span>
             <p className="text-[7px] uppercase tracking-[0.2em] font-medium mt-0.5 text-slate-500">
               Adiposity-Based Chronic Disease
             </p>

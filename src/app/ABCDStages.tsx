@@ -1,5 +1,3 @@
-"use client";
-
 import React from 'react';
 import { ChevronRight, Target, Activity, HeartPulse, Microscope } from 'lucide-react';
 

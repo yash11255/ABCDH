@@ -1,25 +1,33 @@
 import type { MetadataRoute } from "next";
 import {
   DEFAULT_SITE_ID,
-  buildBlogListPath,
-  buildBlogPostPath,
-  fetchAllBlogSlugsForSite,
-  getConfiguredSiteIds,
-  getSiteBaseUrl,
+  type BlogPost,
+  fetchAllBlogEntriesForSite,
 } from "@/lib/blog";
-import { getRequiredSeoBlogSlugs } from "@/lib/seo-blog-content";
+import { REQUIRED_SEO_BLOG_POSTS } from "@/lib/seo-blog-content";
 import { getSeoTopicSlugs } from "@/lib/seo-content";
+import { SITE_URL } from "@/lib/seo";
 
-export const revalidate = 60;
+export const revalidate = 3600;
+
+function resolveValidDate(post: BlogPost): Date | undefined {
+  const candidate = post.updatedAt || post.publishedAt || post.createdAt;
+  if (!candidate) return undefined;
+  const parsed = new Date(candidate);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteIds = getConfiguredSiteIds();
-
-  const staticEntries: MetadataRoute.Sitemap = [
+  const entries: MetadataRoute.Sitemap = [
     {
-      url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.abcd.health"}`,
+      url: SITE_URL,
       changeFrequency: "daily",
       priority: 1,
+    },
+    {
+      url: `${SITE_URL}/blog`,
+      changeFrequency: "daily",
+      priority: 0.8,
     },
   ];
 
@@ -37,47 +45,50 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const lowPriorityRoutes = ["/privacy-policy", "/terms-and-conditions"];
 
-  const requiredLocalBlogSlugs = getRequiredSeoBlogSlugs();
-
-  for (const siteId of siteIds) {
-    const siteBase = getSiteBaseUrl(siteId);
-
-    staticEntries.push({
-      url: `${siteBase}${buildBlogListPath(siteId)}`,
-      changeFrequency: "hourly",
-      priority: 0.8,
+  for (const route of staticRoutes) {
+    entries.push({
+      url: `${SITE_URL}${route}`,
+      changeFrequency: "weekly",
+      priority: 0.6,
     });
+  }
 
-    for (const route of staticRoutes) {
-      staticEntries.push({
-        url: `${siteBase}${route}`,
-        changeFrequency: "weekly",
-        priority: 0.6,
-      });
+  for (const route of lowPriorityRoutes) {
+    entries.push({
+      url: `${SITE_URL}${route}`,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    });
+  }
+
+  const bySlug = new Map<string, BlogPost>();
+
+  try {
+    const { posts } = await fetchAllBlogEntriesForSite(DEFAULT_SITE_ID, revalidate);
+    for (const post of posts) {
+      if (post.slug && !bySlug.has(post.slug)) {
+        bySlug.set(post.slug, post);
+      }
     }
+  } catch {
+    // Fallback to required local SEO blog posts when upstream CMS is unreachable
+  }
 
-    for (const route of lowPriorityRoutes) {
-      staticEntries.push({
-        url: `${siteBase}${route}`,
-        changeFrequency: "yearly",
-        priority: 0.3,
-      });
-    }
-
-    const slugs = await fetchAllBlogSlugsForSite(siteId);
-    const mergedBlogSlugs =
-      siteId === DEFAULT_SITE_ID
-        ? Array.from(new Set([...slugs, ...requiredLocalBlogSlugs]))
-        : slugs;
-
-    for (const slug of mergedBlogSlugs) {
-      staticEntries.push({
-        url: `${siteBase}${buildBlogPostPath(siteId, slug)}`,
-        changeFrequency: "daily",
-        priority: 0.7,
-      });
+  for (const localPost of REQUIRED_SEO_BLOG_POSTS) {
+    if (localPost.slug && !bySlug.has(localPost.slug)) {
+      bySlug.set(localPost.slug, localPost);
     }
   }
 
-  return staticEntries;
+  for (const post of bySlug.values()) {
+    const lastModified = resolveValidDate(post);
+    entries.push({
+      url: `${SITE_URL}/blog/${encodeURIComponent(post.slug)}`,
+      ...(lastModified ? { lastModified } : {}),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    });
+  }
+
+  return entries;
 }

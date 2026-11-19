@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { globalSchemaGraph, jsonLd } from "@/lib/schema";
+import { DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,20 +15,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const SITE_NAME = "ABCD Health";
 const DEFAULT_TITLE = "ABCD Clinical Portal | Adiposity-Based Chronic Disease";
 const DEFAULT_DESCRIPTION =
   "Comprehensive clinical framework for understanding and managing adiposity-based chronic disease with evidence-based staging system and complication-centric care approach.";
-const DEFAULT_IMAGE = "/PHOTO-2026-03-01-10-33-42.jpg";
 
 export const metadata: Metadata = {
   title: DEFAULT_TITLE,
   description: DEFAULT_DESCRIPTION,
-  metadataBase: new URL("https://www.abcd.health"),
+  metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
-  alternates: {
-    canonical: "/",
-  },
   robots: {
     index: true,
     follow: true,
@@ -42,7 +38,6 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    url: "/",
     type: "website",
     locale: "en_US",
     images: [{ url: DEFAULT_IMAGE, alt: DEFAULT_TITLE }],

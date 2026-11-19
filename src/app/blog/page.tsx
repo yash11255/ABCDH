@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../Footer";
 import { collectionPageGraph, jsonLd } from "@/lib/schema";
-import { DEFAULT_SITE_ID, buildBlogListPath, fetchBlogPostsBySite, formatPublishedDate, getPostAuthorName } from "@/lib/blog";
+import {
+  DEFAULT_SITE_ID,
+  type BlogPost,
+  buildBlogListPath,
+  fetchAllBlogEntriesForSite,
+  formatPublishedDate,
+  getPostAuthorName,
+  toIsoDateString,
+} from "@/lib/blog";
+import { REQUIRED_SEO_BLOG_POSTS } from "@/lib/seo-blog-content";
+import { buildSeoMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -16,65 +27,108 @@ type PageProps = {
   searchParams: Promise<{ page?: string }>;
 };
 
-function toPageNumber(value?: string): number {
-  const parsed = Number(value || "1");
-  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 1;
+function parseRequestedPage(value?: string): { page: number; valid: boolean } {
+  if (value === undefined) {
+    return { page: 1, valid: true };
+  }
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    return { page: 1, valid: false };
+  }
+  return { page: parsed, valid: true };
+}
+
+async function getMergedBlogPosts(): Promise<{
+  success: boolean;
+  posts: BlogPost[];
+  message?: string;
+}> {
+  const result = await fetchAllBlogEntriesForSite(DEFAULT_SITE_ID, revalidate);
+  const bySlug = new Map<string, BlogPost>();
+
+  for (const post of result.posts) {
+    if (post.slug && !bySlug.has(post.slug)) {
+      bySlug.set(post.slug, post);
+    }
+  }
+
+  for (const fallbackPost of REQUIRED_SEO_BLOG_POSTS) {
+    if (fallbackPost.slug && !bySlug.has(fallbackPost.slug)) {
+      bySlug.set(fallbackPost.slug, fallbackPost);
+    }
+  }
+
+  return {
+    success: result.success || bySlug.size > 0,
+    posts: Array.from(bySlug.values()),
+    message: result.message,
+  };
 }
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const query = await searchParams;
-  const currentPage = toPageNumber(query.page);
-  const canonicalPath = buildBlogListPath(DEFAULT_SITE_ID, currentPage);
+  const { page: currentPage, valid } = parseRequestedPage(query.page);
 
-  return {
-    title: currentPage > 1 ? `Blog - Page ${currentPage} | ABCD Health` : PAGE_TITLE,
+  if (!valid) {
+    return {
+      title: "Page Not Found | ABCD Health",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const { posts: allPosts } = await getMergedBlogPosts();
+  const totalPages = Math.max(1, Math.ceil(allPosts.length / POSTS_PER_PAGE));
+
+  if (currentPage > totalPages && currentPage > 1) {
+    return {
+      title: "Page Not Found | ABCD Health",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const canonicalPath = buildBlogListPath(DEFAULT_SITE_ID, currentPage);
+  const title = currentPage > 1 ? `Blog - Page ${currentPage} | ABCD Health` : PAGE_TITLE;
+
+  return buildSeoMetadata({
+    title,
     description: PAGE_DESCRIPTION,
-    alternates: {
-      canonical: canonicalPath,
-    },
-    openGraph: {
-      siteName: "ABCD Health",
-      title: PAGE_TITLE,
-      description: PAGE_DESCRIPTION,
-      url: canonicalPath,
-      type: "website",
-      locale: "en_US",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: PAGE_TITLE,
-      description: PAGE_DESCRIPTION,
-    },
-  };
+    canonicalPath,
+    type: "website",
+  });
 }
 
 export default async function BlogPage({ searchParams }: PageProps) {
   const query = await searchParams;
-  const currentPage = toPageNumber(query.page);
+  const { page: currentPage, valid } = parseRequestedPage(query.page);
 
-  const result = await fetchBlogPostsBySite(DEFAULT_SITE_ID, {
-    page: currentPage,
-    limit: POSTS_PER_PAGE,
-    revalidate,
-  });
+  if (!valid) {
+    notFound();
+  }
 
-  const posts = result.success
-    ? Array.from(new Map(result.data.map((post) => [post.slug, post])).values())
-    : [];
-  const totalPages = Math.max(1, result.totalPages || 1);
+  const result = await getMergedBlogPosts();
+  const totalPages = Math.max(1, Math.ceil(result.posts.length / POSTS_PER_PAGE));
+
+  if (currentPage > totalPages && currentPage > 1) {
+    notFound();
+  }
+
+  const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
+  const posts = result.posts.slice(startIndex, startIndex + POSTS_PER_PAGE);
+
+  const canonicalPath = buildBlogListPath(DEFAULT_SITE_ID, currentPage);
   const previousPageHref = currentPage > 1 ? buildBlogListPath(DEFAULT_SITE_ID, currentPage - 1) : null;
   const nextPageHref = currentPage < totalPages ? buildBlogListPath(DEFAULT_SITE_ID, currentPage + 1) : null;
 
   const blogListSchema = collectionPageGraph({
-    path: "/blog",
-    name: "ABCD Health Blog",
+    path: canonicalPath,
+    name: currentPage > 1 ? `ABCD Health Blog - Page ${currentPage}` : "ABCD Health Blog",
     description: PAGE_DESCRIPTION,
     breadcrumbs: [{ name: "Blog", path: "/blog" }],
     type: "Blog",
     items: posts.map((post) => ({
       name: post.title,
       description: post.excerpt || post.metaDescription,
-      url: `/blog/${post.slug}`,
+      url: `/blog/${encodeURIComponent(post.slug)}`,
     })),
   });
 
@@ -104,24 +158,39 @@ export default async function BlogPage({ searchParams }: PageProps) {
             )}
 
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {posts.map((post) => (
-                <article
-                  key={post._id || post.id || post.slug}
-                  className="group flex h-full flex-col border border-slate-200 bg-white p-6 transition-colors hover:bg-slate-50"
-                >
-                  <p className="text-xs uppercase tracking-wider text-slate-500">{formatPublishedDate(post.createdAt)}</p>
-                  <h2 className="mt-3 text-xl font-serif leading-tight text-slate-900">{post.title}</h2>
-                  <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-600">
-                    {post.excerpt || post.metaDescription || "Read the full article."}
-                  </p>
-                  <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4">
-                    <span className="text-xs uppercase tracking-wide text-slate-500">{getPostAuthorName(post)}</span>
-                    <Link href={`/blog/${post.slug}`} className="text-sm font-semibold text-blue-700 transition-colors group-hover:text-blue-900">
-                      Read article
-                    </Link>
-                  </div>
-                </article>
-              ))}
+              {posts.map((post) => {
+                const rawDate = post.publishedAt || post.createdAt;
+                const isoDate = toIsoDateString(rawDate);
+                const displayDate = formatPublishedDate(rawDate);
+
+                return (
+                  <article
+                    key={post._id || post.id || post.slug}
+                    className="group flex h-full flex-col border border-slate-200 bg-white p-6 transition-colors hover:bg-slate-50"
+                  >
+                    <p className="text-xs uppercase tracking-wider text-slate-500">
+                      {isoDate && displayDate ? (
+                        <time dateTime={isoDate}>{displayDate}</time>
+                      ) : (
+                        displayDate
+                      )}
+                    </p>
+                    <h2 className="mt-3 text-xl font-serif leading-tight text-slate-900">{post.title}</h2>
+                    <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-600">
+                      {post.excerpt || post.metaDescription || "Read the full article."}
+                    </p>
+                    <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4">
+                      <span className="text-xs uppercase tracking-wide text-slate-500">{getPostAuthorName(post)}</span>
+                      <Link
+                        href={`/blog/${encodeURIComponent(post.slug)}`}
+                        className="text-sm font-semibold text-blue-700 transition-colors group-hover:text-blue-900"
+                      >
+                        Read article
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
 
             {totalPages > 1 && (

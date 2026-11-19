@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Activity, Wind, Heart, Brain, ArrowUpRight } from 'lucide-react';
 
 const SystemicImpactSection = () => {
@@ -95,10 +96,10 @@ const SystemicImpactSection = () => {
               Understand the molecular mechanisms of Lipotoxicity and multi-organ dysfunction driving ABCD complications.
             </p>
             <div className="flex justify-center lg:justify-start">
-              <button className="group px-8 py-4 bg-[#e91e63] text-white rounded-2xl font-black text-sm hover:bg-[#d81b60] transition-all flex items-center gap-3 shadow-lg shadow-pink-500/20">
+              <Link href="/knowledge-base" className="group px-8 py-4 bg-[#e91e63] text-white rounded-2xl font-black text-sm hover:bg-[#d81b60] transition-all flex items-center gap-3 shadow-lg shadow-pink-500/20">
                 Open Scientific Index
                 <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-              </button>
+              </Link>
             </div>
           </div>
 

@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { DEFAULT_IMAGE, SITE_URL } from "@/lib/seo";
 
 export const BLOG_REVALIDATE_SECONDS = 60;
 
@@ -6,7 +7,7 @@ const BACKEND_BASE_URL = (
   process.env.BLOG_BACKEND_URL || "https://seo-blog-backend-seven.vercel.app"
 ).replace(/\/$/, "");
 
-const DEFAULT_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.abcd.health";
+const DEFAULT_SITE_URL = SITE_URL;
 
 const defaultSiteIdFromUrl = () => {
   try {
@@ -17,6 +18,28 @@ const defaultSiteIdFromUrl = () => {
 };
 
 export const DEFAULT_SITE_ID = process.env.DEFAULT_SITE_ID || defaultSiteIdFromUrl();
+
+export const INTERNAL_LINK_REDIRECTS: Record<string, string> = {
+  "/appointment": "/contact",
+  "/blog/insulin-resistance-symptoms-signs-you-should-not-ignore": "/blog/insulin-resistance-symptoms",
+  "/blog/glp-1-treatment-for-adiposity-based-chronic-disease-abcd": "/blog/glp1-adiposity-based-chronic-disease-treatment",
+  "/blog/bmi-vs-waist-to-height-ratio-which-is-more-accurate-for-health-risk": "/blog/dexa-vs-bia-vs-waist-body-composition-testing",
+  "/blog/insulin-resistance-treatment-how-to-reverse-it-naturally-and-medically": "/blog/insulin-resistance-treatment",
+  "/blog/bmi-vs-waist-to-height-ratio": "/blog/dexa-vs-bia-vs-waist-body-composition-testing",
+  "/blog/aace-obesity-guidelines-explained-what-changed-and-why-it-matters": "/blog/aace-obesity-guidelines-explained",
+  "/blog/aace-vs-abcd-whats-the-difference-in-obesity-diagnosis-and-treatment": "/blog/aace-vs-abcd",
+  "/blog/body-composition-testing-dexa-vs-bia-vs-waist-circumference": "/blog/dexa-vs-bia-vs-waist-body-composition-testing",
+  "/blog/obesity-diagnosis-beyond-bmi-why-waist-circumference-and-blood-tests-matter": "/blog/obesity-diagnosis-beyond-bmi",
+  "/blog/why-rapid-weight-loss-can-cause-muscle-loss-and-worsen-metabolic-health": "/blog/rapid-weight-loss-muscle-loss-metabolic-health",
+};
+
+const EDITORIAL_AUTHOR_ALIASES = new Set([
+  "admin",
+  "editorial team",
+  "abcd health",
+  "abcd editorial",
+  "abcd health editorial team",
+]);
 
 type AuthorValue =
   | string
@@ -37,6 +60,7 @@ export type BlogPost = {
   excerpt?: string;
   content?: string;
   author?: AuthorValue;
+  publishedAt?: string;
   createdAt?: string;
   updatedAt?: string;
   metaTitle?: string;
@@ -72,6 +96,7 @@ export type ProcessedContent = {
   toc: TocItem[];
   readingTimeMinutes: number;
   wordCount: number;
+  faqs: BlogFaq[];
 };
 
 export function getConfiguredSiteIds(): string[] {
@@ -101,7 +126,7 @@ export function siteIdFromHost(host?: string | null): string {
 
 export function resolveSiteId(siteId?: string, host?: string | null): string {
   if (siteId && siteId.trim()) {
-    return siteId.trim().toLowerCase();
+    return siteId.trim().replace(/^www\./i, "").toLowerCase();
   }
 
   return siteIdFromHost(host);
@@ -219,25 +244,33 @@ export async function fetchBlogPostBySlug(
   return payload.data;
 }
 
-export async function fetchAllBlogSlugsForSite(siteId: string): Promise<string[]> {
-  const slugs = new Set<string>();
+export async function fetchAllBlogEntriesForSite(
+  siteId: string,
+  revalidate = BLOG_REVALIDATE_SECONDS,
+): Promise<{ success: boolean; posts: BlogPost[]; message?: string }> {
+  const bySlug = new Map<string, BlogPost>();
   let page = 1;
   let totalPages = 1;
+  let anySuccess = false;
+  let lastMessage: string | undefined;
 
   do {
     const result = await fetchBlogPostsBySite(siteId, {
       page,
       limit: 100,
-      revalidate: BLOG_REVALIDATE_SECONDS,
+      revalidate,
     });
 
     if (!result.success) {
+      lastMessage = result.message;
       break;
     }
 
+    anySuccess = true;
+
     for (const post of result.data || []) {
-      if (post.slug) {
-        slugs.add(post.slug);
+      if (post.slug && !bySlug.has(post.slug)) {
+        bySlug.set(post.slug, post);
       }
     }
 
@@ -245,27 +278,61 @@ export async function fetchAllBlogSlugsForSite(siteId: string): Promise<string[]
     page += 1;
   } while (page <= totalPages);
 
-  return Array.from(slugs);
+  return {
+    success: anySuccess,
+    posts: Array.from(bySlug.values()),
+    message: lastMessage,
+  };
+}
+
+export async function fetchAllBlogSlugsForSite(
+  siteId: string,
+  revalidate = BLOG_REVALIDATE_SECONDS,
+): Promise<string[]> {
+  const { posts } = await fetchAllBlogEntriesForSite(siteId, revalidate);
+  return posts.map((post) => post.slug);
 }
 
 export function getPostAuthorName(post: BlogPost): string {
-  if (!post.author) {
-    return "ABCD Editorial";
+  const raw =
+    typeof post.author === "string"
+      ? post.author.trim()
+      : post.author?.name?.trim() || "";
+
+  if (!raw || EDITORIAL_AUTHOR_ALIASES.has(raw.toLowerCase())) {
+    return "ABCD Health Editorial Team";
   }
 
-  if (typeof post.author === "string") {
-    return post.author;
+  if (/^dr\.?\s*ashish\s+kalla$/i.test(raw)) {
+    return "Dr. Ashish Kalla";
   }
 
-  return post.author.name || "ABCD Editorial";
+  return raw;
 }
 
 export function getPostImage(post: BlogPost): string {
-  return post.featuredImage || post.imageUrl || post.image || "/PHOTO-2026-03-01-10-33-42.jpg";
+  const raw = post.featuredImage || post.imageUrl || post.image || DEFAULT_IMAGE;
+  return raw.replace(/^https?:\/\/abcd\.health(?=\/|$)/i, "https://www.abcd.health");
+}
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, code) => {
+      const num = Number(code);
+      return Number.isFinite(num) ? String.fromCharCode(num) : "";
+    });
 }
 
 function stripTags(value: string): string {
-  return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return decodeHtmlEntities(value.replace(/<[^>]*>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function stripSeoMetadataArtifacts(content: string): string {
@@ -305,10 +372,49 @@ function slugify(value: string): string {
     .replace(/-+/g, "-");
 }
 
+function normalizeInternalPath(rawPath: string): string {
+  const match = rawPath.match(/^([^?#]*)(.*)$/);
+  const pathname = match?.[1] || "/";
+  const suffix = match?.[2] || "";
+  const trimmedPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+  const mapped = INTERNAL_LINK_REDIRECTS[trimmedPath.toLowerCase()] || trimmedPath;
+  return `${mapped}${suffix}`;
+}
+
+function extractEmbeddedFaqs(html: string): BlogFaq[] {
+  const faqHeadingMatch = html.match(
+    /<h2\b[^>]*>\s*(?:frequently\s+asked\s+questions(?:\s*\(faqs?\))?|faqs?)\s*<\/h2>/i,
+  );
+  if (!faqHeadingMatch || faqHeadingMatch.index === undefined) {
+    return [];
+  }
+
+  const afterHeading = html.slice(faqHeadingMatch.index + faqHeadingMatch[0].length);
+  const nextH2Index = afterHeading.search(/<h2\b/i);
+  const faqSection = nextH2Index === -1 ? afterHeading : afterHeading.slice(0, nextH2Index);
+
+  const faqs: BlogFaq[] = [];
+  const pairRegex = /<h3\b[^>]*>([\s\S]*?)<\/h3>\s*<p\b[^>]*>([\s\S]*?)<\/p>/gi;
+  let match: RegExpExecArray | null;
+
+  while ((match = pairRegex.exec(faqSection)) !== null) {
+    const question = stripTags(match[1]);
+    const answer = stripTags(match[2]);
+    if (question && answer) {
+      faqs.push({ question, answer });
+    }
+  }
+
+  return faqs;
+}
+
 export function processPostContent(content: string): ProcessedContent {
   type Attrs = Record<string, string>;
 
-  const cleanedContent = stripSeoMetadataArtifacts(content || "");
+  const cleanedContent = stripSeoMetadataArtifacts(content || "").replace(
+    /^\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i,
+    "",
+  );
 
   const sanitized = sanitizeHtml(cleanedContent, {
     allowedTags: [
@@ -347,12 +453,37 @@ export function processPostContent(content: string): ProcessedContent {
     },
     allowedSchemes: ["http", "https", "mailto", "tel"],
     transformTags: {
+      h1: "h2",
       a: (tagName: string, attribs: Attrs) => {
-        const href = attribs.href || "#";
-        const isExternal = /^https?:\/\//i.test(href);
+        const rawHref = (attribs.href || "#").trim();
+        const selfDomainMatch = rawHref.match(/^https?:\/\/(?:www\.)?abcd\.health(\/.*|$)/i);
+
+        if (selfDomainMatch) {
+          const internalHref = normalizeInternalPath(selfDomainMatch[1] || "/");
+          const nextAttribs: Attrs = {
+            ...attribs,
+            href: internalHref,
+          };
+          delete nextAttribs.target;
+          delete nextAttribs.rel;
+          return { tagName, attribs: nextAttribs };
+        }
+
+        if (rawHref.startsWith("/") && !rawHref.startsWith("//")) {
+          const internalHref = normalizeInternalPath(rawHref);
+          const nextAttribs: Attrs = {
+            ...attribs,
+            href: internalHref,
+          };
+          delete nextAttribs.target;
+          delete nextAttribs.rel;
+          return { tagName, attribs: nextAttribs };
+        }
+
+        const isExternal = /^https?:\/\//i.test(rawHref);
         const nextAttribs: Attrs = {
           ...attribs,
-          href,
+          href: rawHref,
         };
 
         if (isExternal) {
@@ -369,6 +500,7 @@ export function processPostContent(content: string): ProcessedContent {
         tagName,
         attribs: {
           ...attribs,
+          src: (attribs.src || "").replace(/^https?:\/\/abcd\.health(?=\/|$)/i, "https://www.abcd.health"),
           loading: "lazy",
           decoding: "async",
         },
@@ -376,29 +508,34 @@ export function processPostContent(content: string): ProcessedContent {
     },
   });
 
+  const extractedFaqs = extractEmbeddedFaqs(sanitized);
+
   const toc: TocItem[] = [];
   const seen = new Map<string, number>();
 
-  const htmlWithHeadingIds = sanitized.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi, (match: string, level: string, attrs: string, body: string) => {
-    const headingText = stripTags(body);
-    if (!headingText) {
-      return match;
-    }
+  const htmlWithHeadingIds = sanitized.replace(
+    /<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi,
+    (match: string, level: string, attrs: string, body: string) => {
+      const headingText = stripTags(body);
+      if (!headingText) {
+        return match;
+      }
 
-    const base = slugify(headingText) || "section";
-    const currentCount = seen.get(base) || 0;
-    seen.set(base, currentCount + 1);
-    const id = currentCount === 0 ? base : `${base}-${currentCount + 1}`;
+      const base = slugify(headingText) || "section";
+      const currentCount = seen.get(base) || 0;
+      seen.set(base, currentCount + 1);
+      const id = currentCount === 0 ? base : `${base}-${currentCount + 1}`;
 
-    toc.push({
-      id,
-      level: Number(level) as 2 | 3,
-      text: headingText,
-    });
+      toc.push({
+        id,
+        level: Number(level) as 2 | 3,
+        text: headingText,
+      });
 
-    const updatedAttrs = attrs.includes("id=") ? attrs : `${attrs} id=\"${id}\"`;
-    return `<h${level}${updatedAttrs}>${body}</h${level}>`;
-  });
+      const updatedAttrs = attrs.includes("id=") ? attrs : `${attrs} id="${id}"`;
+      return `<h${level}${updatedAttrs}>${body}</h${level}>`;
+    },
+  );
 
   const plainText = stripTags(sanitized);
   const words = plainText ? plainText.split(/\s+/).length : 0;
@@ -409,6 +546,7 @@ export function processPostContent(content: string): ProcessedContent {
     toc,
     readingTimeMinutes,
     wordCount: words,
+    faqs: extractedFaqs,
   };
 }
 
@@ -416,11 +554,21 @@ export function absolutePostUrl(siteId: string, slug: string): string {
   return `${getSiteBaseUrl(siteId)}${buildBlogPostPath(siteId, slug)}`;
 }
 
+export function toIsoDateString(value?: string): string | undefined {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  return parsed.toISOString();
+}
+
 export function formatPublishedDate(value?: string): string {
   if (!value) return "";
-  return new Date(value).toLocaleDateString("en-US", {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }

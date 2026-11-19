@@ -1,12 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
-import { BookOpen, Activity, LayoutGrid, FileSearch, ArrowRight, Info, Microscope } from 'lucide-react';
+import { Activity, ArrowRight, Info, Microscope } from 'lucide-react';
 
 const ABCD_Knowledge_Base = () => {
   return (
     <div className="min-h-screen bg-[#FCFCFD] text-[#0F172A] font-sans">
-      {/* 1. Technical Utility Header */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100 px-6 py-4">
+      {/* 1. Technical Utility Sub-bar */}
+      <div className="sticky top-16 z-40 bg-white/80 backdrop-blur-md border-b border-slate-100 px-6 py-4">
         <div className="max-w-[1440px] mx-auto flex justify-between items-center">
           <div className="flex items-center gap-4">
             <span className="bg-slate-900 text-white px-3 py-1 text-xs font-black tracking-tighter">ABCD.v2</span>
@@ -19,27 +19,27 @@ const ABCD_Knowledge_Base = () => {
             <Link href="/resources" className="hover:text-indigo-600 transition-colors">MNT Protocols</Link>
           </div>
         </div>
-      </header>
+      </div>
 
       <div className="max-w-[1440px] mx-auto flex">
         {/* 2. Scientific Navigation Sidebar */}
-        <aside className="w-80 hidden xl:block sticky top-[73px] h-[calc(100vh-73px)] border-r border-slate-100 p-8 overflow-y-auto bg-[#F8FAFC]">
+        <aside className="w-80 hidden xl:block sticky top-28 h-[calc(100vh-112px)] border-r border-slate-100 p-8 overflow-y-auto bg-[#F8FAFC]">
           <div className="space-y-10">
             <section>
               <h4 className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em] mb-6">Pathophysiology</h4>
               <ul className="space-y-4 text-sm font-semibold text-slate-500">
                 <li className="flex items-center gap-2 text-slate-900"><div className="w-1.5 h-1.5 rounded-full bg-indigo-500" /> Adiposopathy (Sick Fat)</li>
-                <Link href="/about" className="pl-3.5 hover:text-indigo-600 transition-all cursor-pointer block">Lipotoxicity Markers</Link>
-                <Link href="/about" className="pl-3.5 hover:text-indigo-600 transition-all cursor-pointer block">Cytokine Signaling</Link>
+                <li><Link href="/about" className="pl-3.5 hover:text-indigo-600 transition-all cursor-pointer block">Lipotoxicity Markers</Link></li>
+                <li><Link href="/about" className="pl-3.5 hover:text-indigo-600 transition-all cursor-pointer block">Cytokine Signaling</Link></li>
               </ul>
             </section>
 
             <section>
               <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">Staging System</h4>
               <ul className="space-y-4 text-sm font-semibold text-slate-500">
-                <Link href="/stages" className="pl-3.5 hover:text-slate-900 cursor-pointer block">Stage 0: Pre-clinical</Link>
-                <Link href="/stages" className="pl-3.5 hover:text-slate-900 cursor-pointer block">Stage 1: Sub-clinical</Link>
-                <Link href="/stages" className="pl-3.5 hover:text-slate-900 cursor-pointer text-indigo-600 underline underline-offset-4 block">Stage 2: Clinical Dysfunction</Link>
+                <li><Link href="/stages" className="pl-3.5 hover:text-slate-900 cursor-pointer block">Stage 0: Pre-clinical</Link></li>
+                <li><Link href="/stages" className="pl-3.5 hover:text-slate-900 cursor-pointer block">Stage 1: Sub-clinical</Link></li>
+                <li><Link href="/stages" className="pl-3.5 hover:text-slate-900 cursor-pointer text-indigo-600 underline underline-offset-4 block">Stage 2: Clinical Dysfunction</Link></li>
               </ul>
             </section>
 
@@ -65,9 +65,9 @@ const ABCD_Knowledge_Base = () => {
               Defining ABCD.
             </h1>
             <p className="text-xl md:text-2xl text-slate-500 leading-relaxed font-light mb-12">
-              Adiposity-Based Chronic Disease is a diagnostic term introduced by AACE and the American College of Endocrinology that places "obesity" in the context of
+              Adiposity-Based Chronic Disease is a diagnostic term introduced by AACE and the American College of Endocrinology that places &ldquo;obesity&rdquo; in the context of
               <strong> metabolic dysfunction</strong> rather than body mass index alone. Explore comprehensive resources at{' '}
-              <a href="https://www.abcd.health" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">abcd.health</a> and{' '}
+              <Link href="/" className="text-indigo-600 hover:underline">abcd.health</Link> and{' '}
               <a href="https://imedi.health" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">imedi.health</a>.
             </p>
 
@@ -107,14 +107,18 @@ const ABCD_Knowledge_Base = () => {
                 <div className="space-y-6">
                   <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] border-b border-slate-200 block pb-2">Metabolic Domain</span>
                   <ul className="space-y-4">
-                    <Link href="/complications" className="p-4 bg-white rounded-xl shadow-sm border border-slate-100 flex justify-between items-center group cursor-pointer hover:border-indigo-400 transition-all block">
-                      <span className="text-sm font-bold">Type 2 Diabetes</span>
-                      <ArrowRight size={14} className="text-slate-300 group-hover:text-indigo-600 transition-colors" />
-                    </Link>
-                    <Link href="/complications" className="p-4 bg-white rounded-xl shadow-sm border border-slate-100 flex justify-between items-center group cursor-pointer hover:border-indigo-400 transition-all block">
-                      <span className="text-sm font-bold">Dyslipidemia</span>
-                      <ArrowRight size={14} className="text-slate-300 group-hover:text-indigo-600 transition-colors" />
-                    </Link>
+                    <li>
+                      <Link href="/complications" className="p-4 bg-white rounded-xl shadow-sm border border-slate-100 flex justify-between items-center group cursor-pointer hover:border-indigo-400 transition-all">
+                        <span className="text-sm font-bold">Type 2 Diabetes</span>
+                        <ArrowRight size={14} className="text-slate-300 group-hover:text-indigo-600 transition-colors" />
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/complications" className="p-4 bg-white rounded-xl shadow-sm border border-slate-100 flex justify-between items-center group cursor-pointer hover:border-indigo-400 transition-all">
+                        <span className="text-sm font-bold">Dyslipidemia</span>
+                        <ArrowRight size={14} className="text-slate-300 group-hover:text-indigo-600 transition-colors" />
+                      </Link>
+                    </li>
                   </ul>
                 </div>
 

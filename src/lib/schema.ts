@@ -1,4 +1,5 @@
 import type { BlogFaq, BlogPost } from "@/lib/blog";
+import { DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 type QuestionAnswer = {
   question: string;
@@ -16,8 +17,7 @@ type CollectionItem = {
   url?: string;
 };
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.abcd.health").replace(/\/$/, "");
-const LOGO_PATH = "/PHOTO-2026-03-01-10-33-42.jpg";
+const LOGO_PATH = DEFAULT_IMAGE;
 
 export const SCHEMA_IDS = {
   website: `${SITE_URL}/#website`,
@@ -28,7 +28,7 @@ export const SCHEMA_IDS = {
 
 export function absoluteUrl(path = "/"): string {
   if (/^https?:\/\//i.test(path)) {
-    return path;
+    return path.replace(/^https?:\/\/abcd\.health(?=\/|$)/i, "https://www.abcd.health");
   }
 
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
@@ -42,7 +42,7 @@ export function organizationNode() {
   return {
     "@type": "Organization",
     "@id": SCHEMA_IDS.organization,
-    name: "ABCD Health",
+    name: SITE_NAME,
     alternateName: ["ABCD Clinical Portal", "Adiposity-Based Chronic Disease Health"],
     url: SITE_URL,
     logo: {
@@ -78,7 +78,7 @@ export function organizationNode() {
       postalCode: "122002",
       addressCountry: "IN",
     },
-    sameAs: ["https://imedi.health", "https://www.instagram.com/abcd_health/"],
+    sameAs: ["https://www.instagram.com/abcd_health/"],
   };
 }
 
@@ -96,7 +96,7 @@ export function personNode() {
     honorificPrefix: "Dr.",
     url: absoluteUrl("/dr-ashish-kalla"),
     image: absoluteUrl("/dr-ashish-kalla-profile.jpeg"),
-    sameAs: ["https://drashishkalla.com/about-us"],
+    sameAs: ["https://www.drashishkalla.com", "https://drashishkalla.com/about-us"],
     jobTitle: "Longevity, Metabolic Health and Internal Medicine Specialist",
     hasCredential: [
       {
@@ -141,7 +141,7 @@ export function websiteNode() {
   return {
     "@type": "WebSite",
     "@id": SCHEMA_IDS.website,
-    name: "ABCD Health",
+    name: SITE_NAME,
     alternateName: "ABCD Clinical Portal",
     url: SITE_URL,
     publisher: {
@@ -174,7 +174,7 @@ export function breadcrumbNode(path: string, items: BreadcrumbItem[]) {
   };
 }
 
-export function faqPageNode(path: string, name: string, faqs: QuestionAnswer[], description?: string) {
+function faqGraphNode(path: string, name: string, faqs: QuestionAnswer[], description?: string) {
   return {
     "@type": "FAQPage",
     "@id": `${absoluteUrl(path)}#faq`,
@@ -192,7 +192,19 @@ export function faqPageNode(path: string, name: string, faqs: QuestionAnswer[], 
   };
 }
 
-export function webpageNode(path: string, name: string, description: string, type = "WebPage") {
+export function faqPageNode(path: string, name: string, faqs: QuestionAnswer[], description?: string) {
+  return {
+    "@context": "https://schema.org",
+    ...faqGraphNode(path, name, faqs, description),
+  };
+}
+
+export function webpageNode(
+  path: string,
+  name: string,
+  description: string,
+  type: string | string[] = "WebPage",
+) {
   return {
     "@type": type,
     "@id": `${absoluteUrl(path)}#webpage`,
@@ -236,14 +248,7 @@ export function medicalPageGraph({
 }) {
   const nodes: unknown[] = [
     {
-      ...webpageNode(path, name, description),
-      about: {
-        "@id": SCHEMA_IDS.medicalCondition,
-      },
-    },
-    {
-      ...webpageNode(path, name, description, "MedicalWebPage"),
-      "@id": `${absoluteUrl(path)}#medical-webpage`,
+      ...webpageNode(path, name, description, ["WebPage", "MedicalWebPage"]),
       about: {
         "@id": SCHEMA_IDS.medicalCondition,
       },
@@ -258,7 +263,7 @@ export function medicalPageGraph({
   ];
 
   if (faqs.length > 0) {
-    nodes.push(faqPageNode(path, name, faqs, description));
+    nodes.push(faqGraphNode(path, name, faqs, description));
   }
 
   return {
@@ -284,14 +289,7 @@ export function seoTopicGraph({
     "@context": "https://schema.org",
     "@graph": [
       {
-        ...webpageNode(path, title, description),
-        about: {
-          "@id": SCHEMA_IDS.medicalCondition,
-        },
-      },
-      {
-        ...webpageNode(path, title, description, "MedicalWebPage"),
-        "@id": `${absoluteUrl(path)}#medical-webpage`,
+        ...webpageNode(path, title, description, ["WebPage", "MedicalWebPage"]),
         about: {
           "@id": SCHEMA_IDS.medicalCondition,
         },
@@ -330,7 +328,7 @@ export function seoTopicGraph({
         },
       },
       breadcrumbNode(path, [{ name: title, path }]),
-      faqPageNode(path, title, faqs, description),
+      faqGraphNode(path, title, faqs, description),
     ],
   };
 }
@@ -377,7 +375,8 @@ export function collectionPageGraph({
 export function contactPageGraph() {
   const path = "/contact";
   const name = "Contact ABCD Health";
-  const description = "Contact ABCD Health for ABCD framework support, clinical inquiries, partnerships, careers, and technical assistance.";
+  const description =
+    "Contact ABCD Health for ABCD framework questions, educational resource inquiries, partnerships, careers, and technical assistance.";
 
   return {
     "@context": "https://schema.org",
@@ -412,7 +411,6 @@ export function doctorProfileGraph() {
         },
       },
       breadcrumbNode(path, [{ name, path }]),
-      personNode(),
     ],
   };
 }
@@ -436,6 +434,24 @@ export function blogPostingGraph({
   breadcrumbs: BreadcrumbItem[];
   faqs?: BlogFaq[];
 }) {
+  const isFounderAuthor = /^dr\.?\s*ashish\s+kalla$/i.test(authorName.trim());
+  const publishedDate = post.publishedAt || post.createdAt;
+  const modifiedDate = post.updatedAt || publishedDate;
+
+  const authorEntity = isFounderAuthor
+    ? {
+        "@type": "Person",
+        "@id": SCHEMA_IDS.founder,
+        name: "Dr. Ashish Kalla",
+        url: absoluteUrl("/dr-ashish-kalla"),
+      }
+    : {
+        "@type": "Organization",
+        "@id": SCHEMA_IDS.organization,
+        name: "ABCD Health Editorial Team",
+        url: SITE_URL,
+      };
+
   const nodes: unknown[] = [
     webpageNode(path, title, description),
     breadcrumbNode(path, breadcrumbs),
@@ -444,12 +460,9 @@ export function blogPostingGraph({
       "@id": `${absoluteUrl(path)}#blogposting`,
       headline: title,
       description,
-      author: {
-        "@type": "Person",
-        name: authorName,
-      },
-      datePublished: post.createdAt,
-      dateModified: post.updatedAt || post.createdAt,
+      author: authorEntity,
+      ...(publishedDate ? { datePublished: publishedDate } : {}),
+      ...(modifiedDate ? { dateModified: modifiedDate } : {}),
       image: absoluteUrl(image),
       publisher: {
         "@id": SCHEMA_IDS.organization,
@@ -464,7 +477,7 @@ export function blogPostingGraph({
   ];
 
   if (faqs.length > 0) {
-    nodes.push(faqPageNode(path, title, faqs, description));
+    nodes.push(faqGraphNode(path, title, faqs, description));
   }
 
   return {

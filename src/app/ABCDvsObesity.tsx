@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Microscope, Activity, Globe, ChevronRight, Plus, Scan, ArrowRight, Mail } from 'lucide-react';
 import WhatsAppInquiryForm from './components/WhatsAppInquiryForm';
 
@@ -126,9 +127,9 @@ export default function AdvancedMedicalMasonry() {
                 <h4 className="text-3xl font-serif text-slate-900">{item.title}</h4>
                 <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">{item.subtitle}</p>
                 <div className="h-[1px] w-full bg-slate-100 my-4" />
-                <button className="flex items-center text-xs font-bold uppercase tracking-[0.2em] text-blue-600">
+                <Link href="/stages" className="flex items-center text-xs font-bold uppercase tracking-[0.2em] text-blue-600">
                   View Protocol <ChevronRight size={14} className="ml-1" />
-                </button>
+                </Link>
               </div>
             </div>
           ))}
@@ -186,9 +187,9 @@ export default function AdvancedMedicalMasonry() {
       {/* ------------------------------------- */}
 
       <div className="lg:hidden mt-10">
-        <button className="w-full bg-slate-900 text-white py-6 rounded-3xl font-bold uppercase tracking-[0.3em] text-[10px] shadow-2xl flex items-center justify-center gap-3 active:scale-95 transition-transform">
+        <Link href="/stages" className="w-full bg-slate-900 text-white py-6 rounded-3xl font-bold uppercase tracking-[0.3em] text-[10px] shadow-2xl flex items-center justify-center gap-3 active:scale-95 transition-transform">
           <Microscope size={16} /> Begin Staging Analysis
-        </button>
+        </Link>
       </div>
     </section>
   );

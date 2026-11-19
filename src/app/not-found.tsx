@@ -1,10 +1,18 @@
-'use client';
-
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AlertCircle, Home, Search, ChevronRight, Activity } from 'lucide-react';
 import Header from './components/Header';
 import Footer from './Footer';
+
+export const metadata: Metadata = {
+  title: 'Page Not Found | ABCD Health',
+  description: 'The requested page could not be found on the ABCD Health clinical portal.',
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 export default function NotFound() {
   return (

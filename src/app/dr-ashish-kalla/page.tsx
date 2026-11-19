@@ -25,7 +25,7 @@ const roles = [
   "Longevity, Metabolic Health and Internal Medicine Specialist",
   "Founder, ABCD Health",
   "Founder, iMedi Health",
-  "Founding clinical partner and Chief Clinical Officer, Unbloc",
+  "Founding clinical partner and Chief Clinical Officer, UN:BLOC",
 ];
 
 const focusAreas = [
@@ -166,7 +166,7 @@ export default function DoctorProfilePage() {
               </ul>
               <div className="mt-6 space-y-5 border-t border-slate-200 pt-6 text-sm text-slate-700">
                 <h3 className="text-lg font-serif text-slate-900">Practice details</h3>
-                <p className="flex items-start gap-3"><MapPin className="mt-0.5 shrink-0 text-blue-700" size={18} aria-hidden="true" /><span>iMedi Health, 5th Floor, Tower D, Urban Square, Sector 62, Gurugram, Haryana 122098</span></p>
+                <p className="flex items-start gap-3"><MapPin className="mt-0.5 shrink-0 text-blue-700" size={18} aria-hidden="true" /><span>Online consultations · Gurugram &amp; Delhi NCR</span></p>
                 <p className="flex items-start gap-3"><Clock3 className="mt-0.5 shrink-0 text-blue-700" size={18} aria-hidden="true" /><span>Monday–Saturday, 11:00–15:30; Sunday closed</span></p>
                 <p className="flex items-center gap-3"><Phone className="shrink-0 text-blue-700" size={18} aria-hidden="true" /><a href="tel:+919711704543" className="hover:underline">+91 97117 04543</a></p>
                 <p className="flex items-center gap-3"><Phone className="shrink-0 text-blue-700" size={18} aria-hidden="true" /><a href="tel:+918512864543" className="hover:underline">+91 85128 64543</a></p>

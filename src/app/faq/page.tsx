@@ -238,9 +238,9 @@ export default function FAQ() {
                             <Link href="/knowledge-base" className="inline-flex items-center justify-center px-8 py-3 bg-blue-700 text-white rounded-sm font-bold hover:bg-blue-800 transition-colors">
                                 Visit Knowledge Base
                             </Link>
-                            <button className="inline-flex items-center justify-center px-8 py-3 bg-white border border-blue-700 text-blue-700 rounded-sm font-bold hover:bg-blue-50 transition-colors">
+                            <Link href="/contact" className="inline-flex items-center justify-center px-8 py-3 bg-white border border-blue-700 text-blue-700 rounded-sm font-bold hover:bg-blue-50 transition-colors">
                                 Contact Support
-                            </button>
+                            </Link>
                         </div>
                     </div>
                 </section>
