@@ -97,7 +97,7 @@ export function personNode() {
     url: absoluteUrl("/dr-ashish-kalla"),
     image: absoluteUrl("/dr-ashish-kalla-profile.jpeg"),
     sameAs: ["https://www.drashishkalla.com", "https://drashishkalla.com/about-us"],
-    jobTitle: "Longevity, Metabolic Health and Internal Medicine Specialist",
+    jobTitle: "Longevity, Metabolic Health and Internal Medicine | Founding Clinical Partner & Chief Clinical Officer — UN:BLOC",
     hasCredential: [
       {
         "@type": "EducationalOccupationalCredential",
@@ -122,9 +122,11 @@ export function personNode() {
       "Preventive medicine",
       "Adiposity-Based Chronic Disease",
     ],
-    affiliation: {
-      "@id": SCHEMA_IDS.organization,
-    },
+    affiliation: [
+      { "@type": "Organization", name: "UN:BLOC" },
+      { "@type": "Organization", name: "iMedi.Health" },
+      { "@id": SCHEMA_IDS.organization },
+    ],
   };
 }
 

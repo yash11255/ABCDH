@@ -22,10 +22,10 @@ const credentials = [
 ];
 
 const roles = [
-  "Longevity, Metabolic Health and Internal Medicine Specialist",
-  "Founder, ABCD Health",
-  "Founder, iMedi Health",
-  "Founding clinical partner and Chief Clinical Officer, UN:BLOC",
+  "Longevity, Metabolic Health and Internal Medicine",
+  "Founding Clinical Partner & Chief Clinical Officer — UN:BLOC",
+  "Founder — iMedi.Health",
+  "Founder — ABCD Health",
 ];
 
 const focusAreas = [
