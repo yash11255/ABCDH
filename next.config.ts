@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "seo-blog-backend-seven.vercel.app",
+        hostname: "seo-blog-backend.avengersxdeadpool.workers.dev",
       },
       {
         protocol: "https",

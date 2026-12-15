@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 const SITE_ID = "abcd.health";
 
 const getBackendBaseUrl = () =>
-  "https://seo-blog-backend-seven.vercel.app".replace(/\/$/, "");
+  "https://seo-blog-backend.avengersxdeadpool.workers.dev".replace(/\/$/, "");
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {

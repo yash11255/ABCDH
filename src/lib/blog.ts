@@ -4,7 +4,7 @@ import { DEFAULT_IMAGE, SITE_URL } from "@/lib/seo";
 export const BLOG_REVALIDATE_SECONDS = 60;
 
 const BACKEND_BASE_URL = (
-  process.env.BLOG_BACKEND_URL || "https://seo-blog-backend-seven.vercel.app"
+  "https://seo-blog-backend.avengersxdeadpool.workers.dev"
 ).replace(/\/$/, "");
 
 const DEFAULT_SITE_URL = SITE_URL;
