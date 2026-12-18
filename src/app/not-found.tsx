@@ -240,25 +240,36 @@ export default function NotFound() {
           </div>
         </section>
 
-        {/* Search Suggestion */}
+        {/* Clinical Leadership & Support Callout */}
         <section className="bg-white py-12 px-6 md:px-20">
-          <div className="max-w-[1400px] mx-auto space-y-6">
-            <h2 className="text-2xl font-serif text-slate-900">Still looking for something?</h2>
-            <div className="flex gap-3">
-              <div className="flex-1 relative">
-                <input
-                  type="text"
-                  placeholder="Search the ABCD portal..."
-                  className="w-full bg-slate-50 border border-slate-300 px-6 py-3 rounded-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
-                />
-              </div>
-              <button className="bg-blue-700 text-white px-8 py-3 font-bold rounded-sm hover:bg-blue-800 transition-colors">
-                Search
-              </button>
+          <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6 rounded-sm border border-slate-200 bg-slate-50 p-8">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Clinical Guidance</p>
+              <h2 className="text-2xl font-serif text-slate-900">Still looking for an ABCD Health resource?</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Explore our clinical articles, review Dr. Ashish Kalla&apos;s metabolic health framework, or reach our editorial support team.
+              </p>
             </div>
-            <p className="text-sm text-slate-600">
-              Contact our <Link href="/contact" className="text-blue-700 hover:underline font-semibold">support team</Link> if you need additional assistance.
-            </p>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                href="/dr-ashish-kalla"
+                className="inline-flex items-center justify-center bg-blue-700 text-white px-6 py-3 text-sm font-bold rounded-sm hover:bg-blue-800 transition-colors"
+              >
+                Dr. Ashish Kalla
+              </Link>
+              <Link
+                href="/blog"
+                className="inline-flex items-center justify-center bg-white border border-slate-300 text-slate-900 px-6 py-3 text-sm font-bold rounded-sm hover:border-blue-700 hover:text-blue-700 transition-colors"
+              >
+                Clinical Blog
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center bg-slate-900 text-white px-6 py-3 text-sm font-bold rounded-sm hover:bg-slate-800 transition-colors"
+              >
+                Contact Support
+              </Link>
+            </div>
           </div>
         </section>
 
