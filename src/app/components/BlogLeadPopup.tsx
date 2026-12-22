@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 
 type Props = {
@@ -49,6 +49,15 @@ export default function BlogLeadPopup({
     return () => window.clearTimeout(timer);
   }, [storageKey, delayMs]);
 
+  const markSeen = useCallback(() => {
+    try { sessionStorage.setItem(storageKey, "seen"); } catch { /* Ignore storage errors. */ }
+  }, [storageKey]);
+
+  const dismiss = useCallback(() => {
+    markSeen();
+    setMode("reopen");
+  }, [markSeen]);
+
   useEffect(() => {
     if (mode !== "popup") return;
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -56,7 +65,7 @@ export default function BlogLeadPopup({
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [mode]);
+  }, [mode, dismiss]);
 
   useEffect(() => {
     if (mode !== "popup") return;
@@ -64,15 +73,6 @@ export default function BlogLeadPopup({
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previousOverflow; };
   }, [mode]);
-
-  function markSeen() {
-    try { sessionStorage.setItem(storageKey, "seen"); } catch { /* Ignore storage errors. */ }
-  }
-
-  function dismiss() {
-    markSeen();
-    setMode("reopen");
-  }
 
   function openWhatsApp(message: string) {
     const url = `https://wa.me/${whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
@@ -93,16 +93,24 @@ export default function BlogLeadPopup({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const fields = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     const name = String(fields.get("name") || "").trim();
     const phone = String(fields.get("phone") || "").replace(/\D/g, "");
-    if (!name || phone.length < 10 || phone.length > 13) {
-      const input = event.currentTarget.elements.namedItem("phone") as HTMLInputElement | null;
-      input?.setCustomValidity("Enter a valid 10-digit mobile number.");
-      event.currentTarget.reportValidity();
+    const nameInput = form.elements.namedItem("name") as HTMLInputElement | null;
+    const phoneInput = form.elements.namedItem("phone") as HTMLInputElement | null;
+    nameInput?.setCustomValidity("");
+    phoneInput?.setCustomValidity("");
+    if (!name) {
+      nameInput?.setCustomValidity("Please enter your name.");
+      form.reportValidity();
       return;
     }
-    (event.currentTarget.elements.namedItem("phone") as HTMLInputElement | null)?.setCustomValidity("");
+    if (phone.length < 10 || phone.length > 13) {
+      phoneInput?.setCustomValidity("Enter a valid 10-digit mobile number.");
+      form.reportValidity();
+      return;
+    }
     const message = [
       `*${brand} — Metabolic Care Enquiry*`,
       `*Article:* ${postTitle}`,
@@ -252,7 +260,7 @@ export default function BlogLeadPopup({
           <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
             <div>
               <label htmlFor={`${id}-name`} style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 4 }}>Your name</label>
-              <input id={`${id}-name`} name="name" type="text" autoComplete="name" required maxLength={80} placeholder="Full name"
+              <input id={`${id}-name`} name="name" type="text" autoComplete="name" required maxLength={80} placeholder="Full name" onInput={(event) => event.currentTarget.setCustomValidity("")}
                 style={{ width: "100%", boxSizing: "border-box", border: "1px solid #cbd5e1", borderRadius: 8, padding: "11px 13px", color: "#0f172a", background: "#f8fafc", fontSize: 15 }} />
             </div>
             <div>

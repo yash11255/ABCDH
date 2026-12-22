@@ -8,11 +8,10 @@ import {
   DEFAULT_SITE_ID,
   fetchAllBlogSlugsForSite,
   fetchBlogPostBySlug,
-  formatPublishedDate,
   getPostAuthorName,
   getPostImage,
   processPostContent,
-  toIsoDateString,
+  resolveArticleDates,
 } from "@/lib/blog";
 import { getRequiredSeoBlogPost, getRequiredSeoBlogSlugs } from "@/lib/seo-blog-content";
 import { blogPostingGraph, jsonLd } from "@/lib/schema";
@@ -40,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const post = (await fetchBlogPostBySlug(DEFAULT_SITE_ID, slug, revalidate)) || getRequiredSeoBlogPost(slug);
 
-  if (!post) {
+  if (!post || !post.content) {
     return {
       title: "Post Not Found | ABCD Health",
       robots: {
@@ -54,8 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = post.metaDescription || post.excerpt || "Clinical article";
   const image = getPostImage(post);
   const canonicalPath = `/blog/${encodeURIComponent(post.slug)}`;
-  const publishedDate = toIsoDateString(post.publishedAt || post.createdAt);
-  const modifiedDate = toIsoDateString(post.updatedAt || post.publishedAt || post.createdAt);
+  const { publishedIso, modifiedIso } = resolveArticleDates(post);
   const keywords = normalizeKeywords(post.keywords);
 
   return buildSeoMetadata({
@@ -65,8 +63,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     type: "article",
     image,
     imageAlt: post.title,
-    publishedTime: publishedDate,
-    modifiedTime: modifiedDate,
+    publishedTime: publishedIso ?? undefined,
+    modifiedTime: modifiedIso ?? undefined,
     keywords,
   });
 }
@@ -87,9 +85,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const image = getPostImage(post);
   const canonicalPath = `/blog/${encodeURIComponent(post.slug)}`;
 
-  const publishedRaw = post.publishedAt || post.createdAt;
-  const publishedIso = toIsoDateString(publishedRaw);
-  const formattedDate = formatPublishedDate(publishedRaw);
+  const dates = resolveArticleDates(post);
 
   const explicitFaqs = Array.isArray(post.faqs) && post.faqs.length > 0 ? post.faqs : [];
   const schemaFaqs = explicitFaqs.length > 0 ? explicitFaqs : processed.faqs;
@@ -134,16 +130,36 @@ export default async function BlogPostPage({ params }: PageProps) {
               ) : (
                 <span>{authorName}</span>
               )}
-              {formattedDate && (
+              {dates.isUpdated &&
+              dates.modifiedIso &&
+              dates.modifiedLabel &&
+              dates.publishedIso &&
+              dates.publishedLabel ? (
                 <>
                   <span aria-hidden="true">•</span>
-                  {publishedIso ? (
-                    <time dateTime={publishedIso}>{formattedDate}</time>
-                  ) : (
-                    <span>{formattedDate}</span>
-                  )}
+                  <span>
+                    Updated on <time dateTime={dates.modifiedIso}>{dates.modifiedLabel}</time>
+                  </span>
+                  <span aria-hidden="true">•</span>
+                  <span>
+                    Originally published on <time dateTime={dates.publishedIso}>{dates.publishedLabel}</time>
+                  </span>
                 </>
-              )}
+              ) : dates.publishedIso && dates.publishedLabel ? (
+                <>
+                  <span aria-hidden="true">•</span>
+                  <span>
+                    Published on <time dateTime={dates.publishedIso}>{dates.publishedLabel}</time>
+                  </span>
+                </>
+              ) : dates.modifiedIso && dates.modifiedLabel ? (
+                <>
+                  <span aria-hidden="true">•</span>
+                  <span>
+                    Updated on <time dateTime={dates.modifiedIso}>{dates.modifiedLabel}</time>
+                  </span>
+                </>
+              ) : null}
               <span aria-hidden="true">•</span>
               <span>{processed.readingTimeMinutes} min read</span>
             </div>
@@ -167,7 +183,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               {post.excerpt && <p className="text-lg leading-relaxed text-slate-700">{post.excerpt}</p>}
 
               <div
-                className="blog-content prose prose-slate mt-8 w-full min-w-0 max-w-none overflow-hidden break-words [&_a]:break-all [&_li]:max-w-full [&_ol]:max-w-full [&_ul]:max-w-full prose-a:text-blue-700 prose-a:no-underline hover:prose-a:underline"
+                className="blog-content prose prose-slate mt-8 w-full min-w-0 max-w-none overflow-hidden break-words [&_a]:break-words [&_li]:max-w-full [&_ol]:max-w-full [&_ul]:max-w-full prose-a:text-blue-700 prose-a:no-underline hover:prose-a:underline"
                 style={{ overflowWrap: "anywhere", wordBreak: "break-word" }}
                 dangerouslySetInnerHTML={{ __html: processed.html }}
               />

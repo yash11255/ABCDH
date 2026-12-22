@@ -1,4 +1,4 @@
-import type { BlogPost } from "@/lib/blog";
+import { resolveArticleDates, type BlogPost } from "@/lib/blog";
 import type { SeoTopicPage } from "@/lib/seo-content";
 
 type ScoredPost = {
@@ -173,7 +173,7 @@ export function getRelatedBlogPostsForSeoPage(
     .map((post) => ({
       post,
       score: scorePostForPage(page, post),
-      updatedAt: Date.parse(post.updatedAt || post.createdAt || "") || 0,
+      updatedAt: resolveArticleDates(post).modifiedDate?.getTime() ?? 0,
     }))
     .filter((item) => item.score > 0);
 

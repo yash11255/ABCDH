@@ -9,9 +9,8 @@ import {
   type BlogPost,
   buildBlogListPath,
   fetchAllBlogEntriesForSite,
-  formatPublishedDate,
   getPostAuthorName,
-  toIsoDateString,
+  resolveArticleDates,
 } from "@/lib/blog";
 import { REQUIRED_SEO_BLOG_POSTS } from "@/lib/seo-blog-content";
 import { buildSeoMetadata } from "@/lib/seo";
@@ -58,9 +57,18 @@ async function getMergedBlogPosts(): Promise<{
     }
   }
 
+  const sortedPosts = Array.from(bySlug.values()).sort((a, b) => {
+    const aDates = resolveArticleDates(a);
+    const bDates = resolveArticleDates(b);
+    const publishedDiff =
+      (bDates.publishedDate?.getTime() ?? 0) - (aDates.publishedDate?.getTime() ?? 0);
+    if (publishedDiff !== 0) return publishedDiff;
+    return (bDates.modifiedDate?.getTime() ?? 0) - (aDates.modifiedDate?.getTime() ?? 0);
+  });
+
   return {
     success: result.success || bySlug.size > 0,
-    posts: Array.from(bySlug.values()),
+    posts: sortedPosts,
     message: result.message,
   };
 }
@@ -159,22 +167,34 @@ export default async function BlogPage({ searchParams }: PageProps) {
 
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {posts.map((post) => {
-                const rawDate = post.publishedAt || post.createdAt;
-                const isoDate = toIsoDateString(rawDate);
-                const displayDate = formatPublishedDate(rawDate);
+                const dates = resolveArticleDates(post);
 
                 return (
                   <article
                     key={post._id || post.id || post.slug}
                     className="group flex h-full flex-col border border-slate-200 bg-white p-6 transition-colors hover:bg-slate-50"
                   >
-                    <p className="text-xs uppercase tracking-wider text-slate-500">
-                      {isoDate && displayDate ? (
-                        <time dateTime={isoDate}>{displayDate}</time>
-                      ) : (
-                        displayDate
-                      )}
-                    </p>
+                    {(dates.publishedIso || dates.modifiedIso) && (
+                      <p className="text-xs uppercase tracking-wider text-slate-500">
+                        {dates.isUpdated &&
+                        dates.modifiedIso &&
+                        dates.shortModifiedLabel &&
+                        dates.publishedIso &&
+                        dates.shortPublishedLabel ? (
+                          <>
+                            Updated <time dateTime={dates.modifiedIso}>{dates.shortModifiedLabel}</time>
+                            {" · "}
+                            Published <time dateTime={dates.publishedIso}>{dates.shortPublishedLabel}</time>
+                          </>
+                        ) : dates.publishedIso && dates.shortPublishedLabel ? (
+                          <time dateTime={dates.publishedIso}>{dates.shortPublishedLabel}</time>
+                        ) : dates.modifiedIso && dates.shortModifiedLabel ? (
+                          <>
+                            Updated <time dateTime={dates.modifiedIso}>{dates.shortModifiedLabel}</time>
+                          </>
+                        ) : null}
+                      </p>
+                    )}
                     <h2 className="mt-3 text-xl font-serif leading-tight text-slate-900">{post.title}</h2>
                     <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-600">
                       {post.excerpt || post.metaDescription || "Read the full article."}

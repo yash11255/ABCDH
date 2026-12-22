@@ -521,7 +521,9 @@ export function processPostContent(content: string): ProcessedContent {
         return match;
       }
 
-      const base = slugify(headingText) || "section";
+      const existingIdMatch = attrs.match(/\sid=(?:"([^"]+)"|'([^']+)')/i);
+      const existingId = (existingIdMatch?.[1] || existingIdMatch?.[2] || "").trim();
+      const base = existingId || slugify(headingText) || "section";
       const currentCount = seen.get(base) || 0;
       seen.set(base, currentCount + 1);
       const id = currentCount === 0 ? base : `${base}-${currentCount + 1}`;
@@ -532,8 +534,8 @@ export function processPostContent(content: string): ProcessedContent {
         text: headingText,
       });
 
-      const updatedAttrs = attrs.includes("id=") ? attrs : `${attrs} id="${id}"`;
-      return `<h${level}${updatedAttrs}>${body}</h${level}>`;
+      const cleanedAttrs = attrs.replace(/\sid=(?:"[^"]*"|'[^']*')/gi, "");
+      return `<h${level}${cleanedAttrs} id="${id}">${body}</h${level}>`;
     },
   );
 
@@ -554,21 +556,87 @@ export function absolutePostUrl(siteId: string, slug: string): string {
   return `${getSiteBaseUrl(siteId)}${buildBlogPostPath(siteId, slug)}`;
 }
 
+export type ResolvedArticleDates = {
+  publishedDate: Date | null;
+  modifiedDate: Date | null;
+  publishedIso: string | null;
+  modifiedIso: string | null;
+  publishedLabel: string | null;
+  modifiedLabel: string | null;
+  shortPublishedLabel: string | null;
+  shortModifiedLabel: string | null;
+  isUpdated: boolean;
+};
+
+const IST_DAY_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: "Asia/Kolkata",
+});
+
+const IST_LONG_DATE_FORMATTER = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
+
+const IST_SHORT_DATE_FORMATTER = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
+
+export function parseValidDate(raw?: string | null): Date | null {
+  if (!raw || typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function resolveArticleDates(post: {
+  publishedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}): ResolvedArticleDates {
+  const publishedDate = parseValidDate(post.publishedAt) ?? parseValidDate(post.createdAt);
+  const rawUpdated = parseValidDate(post.updatedAt);
+
+  let modifiedDate: Date | null;
+  if (publishedDate && rawUpdated) {
+    modifiedDate = rawUpdated.getTime() >= publishedDate.getTime() ? rawUpdated : publishedDate;
+  } else {
+    modifiedDate = rawUpdated ?? publishedDate;
+  }
+
+  const isUpdated = Boolean(
+    publishedDate &&
+      modifiedDate &&
+      IST_DAY_FORMATTER.format(modifiedDate) > IST_DAY_FORMATTER.format(publishedDate),
+  );
+
+  return {
+    publishedDate,
+    modifiedDate,
+    publishedIso: publishedDate ? publishedDate.toISOString() : null,
+    modifiedIso: modifiedDate ? modifiedDate.toISOString() : null,
+    publishedLabel: publishedDate ? IST_LONG_DATE_FORMATTER.format(publishedDate) : null,
+    modifiedLabel: modifiedDate ? IST_LONG_DATE_FORMATTER.format(modifiedDate) : null,
+    shortPublishedLabel: publishedDate ? IST_SHORT_DATE_FORMATTER.format(publishedDate) : null,
+    shortModifiedLabel: modifiedDate ? IST_SHORT_DATE_FORMATTER.format(modifiedDate) : null,
+    isUpdated,
+  };
+}
+
 export function toIsoDateString(value?: string): string | undefined {
-  if (!value) return undefined;
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return undefined;
-  return parsed.toISOString();
+  const parsed = parseValidDate(value);
+  return parsed ? parsed.toISOString() : undefined;
 }
 
 export function formatPublishedDate(value?: string): string {
-  if (!value) return "";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return parsed.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+  const parsed = parseValidDate(value);
+  return parsed ? IST_LONG_DATE_FORMATTER.format(parsed) : "";
 }

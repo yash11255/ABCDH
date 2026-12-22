@@ -1,4 +1,4 @@
-import type { BlogFaq, BlogPost } from "@/lib/blog";
+import { resolveArticleDates, type BlogFaq, type BlogPost } from "@/lib/blog";
 import { DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 type QuestionAnswer = {
@@ -437,8 +437,7 @@ export function blogPostingGraph({
   faqs?: BlogFaq[];
 }) {
   const isFounderAuthor = /^dr\.?\s*ashish\s+kalla$/i.test(authorName.trim());
-  const publishedDate = post.publishedAt || post.createdAt;
-  const modifiedDate = post.updatedAt || publishedDate;
+  const { publishedIso: publishedDate, modifiedIso: modifiedDate } = resolveArticleDates(post);
 
   const authorEntity = isFounderAuthor
     ? {

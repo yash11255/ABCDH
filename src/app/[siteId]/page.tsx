@@ -202,7 +202,7 @@ export default async function SeoTopicPage({ params }: PageProps) {
                     {relatedBlogPosts.map((post) => (
                       <Link
                         key={post.slug}
-                        href={`/blog/${post.slug}`}
+                        href={`/blog/${encodeURIComponent(post.slug)}`}
                         className="border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-blue-300 hover:bg-blue-50"
                       >
                         <h3 className="text-base font-semibold leading-snug text-blue-800">{post.title}</h3>
