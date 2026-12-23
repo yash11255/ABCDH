@@ -97,12 +97,21 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const canonicalPath = buildBlogListPath(DEFAULT_SITE_ID, currentPage);
   const title = currentPage > 1 ? `Blog - Page ${currentPage} | ABCD Health` : PAGE_TITLE;
 
-  return buildSeoMetadata({
+  const metadata = buildSeoMetadata({
     title,
     description: PAGE_DESCRIPTION,
     canonicalPath,
     type: "website",
   });
+
+  if (currentPage > 1) {
+    return {
+      ...metadata,
+      robots: { index: false, follow: true },
+    };
+  }
+
+  return metadata;
 }
 
 export default async function BlogPage({ searchParams }: PageProps) {
