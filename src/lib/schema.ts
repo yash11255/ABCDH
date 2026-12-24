@@ -124,7 +124,7 @@ export function personNode() {
     ],
     affiliation: [
       { "@type": "Organization", name: "UN:BLOC" },
-      { "@type": "Organization", name: "iMedi.Health" },
+      { "@type": "Organization", name: "IMEDI.HEALTH" },
       { "@id": SCHEMA_IDS.organization },
     ],
   };

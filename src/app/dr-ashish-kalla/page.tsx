@@ -24,7 +24,7 @@ const credentials = [
 const roles = [
   "Longevity, Metabolic Health and Internal Medicine",
   "Founding Clinical Partner & Chief Clinical Officer — UN:BLOC",
-  "Founder — iMedi.Health",
+  "Founder — IMEDI.HEALTH",
   "Founder — ABCD Health",
 ];
 

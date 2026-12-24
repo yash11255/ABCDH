@@ -34,7 +34,7 @@ export async function GET() {
     "",
     "## Clinical Leadership & Transparency",
     "",
-    `- [Dr. Ashish Kalla](${SITE_URL}/dr-ashish-kalla): MBBS, DNB (General Medicine), FCCM · Medical Council of India (MCI) Reg. 08/33770 (2008, Active). Longevity, Metabolic Health and Internal Medicine (Online consultations · Gurugram & Delhi NCR). Founding Clinical Partner & Chief Clinical Officer — UN:BLOC; Founder — iMedi.Health; Founder — ABCD Health.`,
+    `- [Dr. Ashish Kalla](${SITE_URL}/dr-ashish-kalla): MBBS, DNB (General Medicine), FCCM · Medical Council of India (MCI) Reg. 08/33770 (2008, Active). Longevity, Metabolic Health and Internal Medicine (Online consultations · Gurugram & Delhi NCR). Founding Clinical Partner & Chief Clinical Officer — UN:BLOC; Founder — IMEDI.HEALTH; Founder — ABCD Health.`,
     "",
     "## Core Clinical & Educational Guides",
     "",

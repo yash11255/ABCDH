@@ -68,7 +68,7 @@ const ABCD_Knowledge_Base = () => {
               Adiposity-Based Chronic Disease is a diagnostic term introduced by AACE and the American College of Endocrinology that places &ldquo;obesity&rdquo; in the context of
               <strong> metabolic dysfunction</strong> rather than body mass index alone. Explore comprehensive resources at{' '}
               <Link href="/" className="text-indigo-600 hover:underline">abcd.health</Link> and{' '}
-              <a href="https://imedi.health" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">imedi.health</a>.
+              <a href="https://imedi.health" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">IMEDI.HEALTH</a>.
             </p>
 
             {/* High-Density Info Cards */}

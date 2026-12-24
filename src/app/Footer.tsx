@@ -76,7 +76,7 @@ export default function ABCDFooter() {
             <ul className="space-y-3 text-sm text-slate-700">
               <li><Link href="/about" className="hover:underline hover:text-blue-700">About ABCD</Link></li>
               <li><Link href="/faq" className="hover:underline hover:text-blue-700">FAQ</Link></li>
-              <li><a href="https://imedi.health" target="_blank" rel="noopener noreferrer" className="hover:underline hover:text-blue-700">iMedi.Health Platform</a></li>
+              <li><a href="https://imedi.health" target="_blank" rel="noopener noreferrer" className="hover:underline hover:text-blue-700">IMEDI.HEALTH Platform</a></li>
             </ul>
           </div>
 
