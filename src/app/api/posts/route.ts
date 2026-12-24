@@ -1,32 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { fetchSanityBlogList } from "@/lib/sanityBlog";
 
-const SITE_ID = "abcd.health";
-
-const getBackendBaseUrl = () =>
-  "https://seo-blog-backend.avengersxdeadpool.workers.dev".replace(/\/$/, "");
+const SANITY_SITE_ID = process.env.NEXT_PUBLIC_SANITY_SITE_ID || "abcd-health";
 
 export async function GET(request: NextRequest) {
-  try {
-    const backendBaseUrl = getBackendBaseUrl();
-    const query = new URLSearchParams(request.nextUrl.searchParams);
-    query.set("siteId", SITE_ID);
+  const sp = request.nextUrl.searchParams;
+  const page = Number(sp.get("page") || 1) || 1;
+  const limit = Number(sp.get("limit") || 10) || 10;
+  const search = sp.get("search") || "";
 
-    const upstreamUrl = `${backendBaseUrl}/api/posts?${query.toString()}`;
-    const upstreamResponse = await fetch(upstreamUrl, {
-      cache: "no-store",
-      headers: { "Content-Type": "application/json" },
-    });
+  const result = await fetchSanityBlogList({
+    siteId: SANITY_SITE_ID,
+    page,
+    limit,
+    search,
+    revalidate: 0,
+  });
 
-    const data = await upstreamResponse.json();
-    return NextResponse.json(data, { status: upstreamResponse.status });
-  } catch (error) {
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Unable to connect to blog backend",
-        error: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 502 },
-    );
-  }
+  return NextResponse.json(result, { status: result.status });
 }

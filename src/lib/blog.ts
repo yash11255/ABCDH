@@ -1,11 +1,21 @@
 import sanitizeHtml from "sanitize-html";
 import { DEFAULT_IMAGE, SITE_URL } from "@/lib/seo";
+import {
+  fetchSanityBlogBySlug,
+  fetchSanityBlogList,
+} from "@/lib/sanityBlog";
 
 export const BLOG_REVALIDATE_SECONDS = 60;
 
-const BACKEND_BASE_URL = (
-  "https://seo-blog-backend.avengersxdeadpool.workers.dev"
-).replace(/\/$/, "");
+const SANITY_SITE_ID = process.env.NEXT_PUBLIC_SANITY_SITE_ID || "abcd-health";
+
+const toSanitySiteId = (siteId: string) => {
+  const s = siteId.trim().toLowerCase();
+  if (!s || s === "abcd.health" || s === "www.abcd.health" || s === "abcd-health") {
+    return SANITY_SITE_ID;
+  }
+  return s;
+};
 
 const DEFAULT_SITE_URL = SITE_URL;
 
@@ -168,33 +178,6 @@ export function buildBlogPostPath(siteId: string, slug: string): string {
   return `${basePath}/${encodeURIComponent(slug)}`;
 }
 
-function buildApiUrl(path: string, query?: Record<string, string | number | undefined>): string {
-  const search = new URLSearchParams();
-  if (query) {
-    for (const [key, value] of Object.entries(query)) {
-      if (value !== undefined && value !== null) {
-        search.set(key, String(value));
-      }
-    }
-  }
-
-  const suffix = search.toString();
-  return `${BACKEND_BASE_URL}${path}${suffix ? `?${suffix}` : ""}`;
-}
-
-async function upstreamFetch<T>(url: string, revalidate = BLOG_REVALIDATE_SECONDS): Promise<T> {
-  const response = await fetch(url, {
-    next: { revalidate },
-    headers: { "Content-Type": "application/json" },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Blog API request failed: ${response.status}`);
-  }
-
-  return (await response.json()) as T;
-}
-
 export async function fetchBlogPostsBySite(
   siteId: string,
   options?: { page?: number; limit?: number; revalidate?: number },
@@ -202,22 +185,19 @@ export async function fetchBlogPostsBySite(
   const page = options?.page || 1;
   const limit = options?.limit || 9;
 
-  const url = buildApiUrl("/api/posts", {
-    siteId: resolveSiteId(siteId),
+  const res = await fetchSanityBlogList({
+    siteId: toSanitySiteId(resolveSiteId(siteId)),
     page,
     limit,
+    revalidate: options?.revalidate ?? BLOG_REVALIDATE_SECONDS,
   });
 
-  try {
-    return await upstreamFetch<BlogListResponse>(url, options?.revalidate);
-  } catch (error) {
-    return {
-      success: false,
-      data: [],
-      totalPages: 1,
-      message: error instanceof Error ? error.message : "Unable to fetch posts",
-    };
-  }
+  return {
+    success: res.success,
+    data: res.data as BlogPost[],
+    totalPages: res.totalPages,
+    ...(res.success ? {} : { message: "Unable to fetch posts from Sanity" }),
+  };
 }
 
 export async function fetchBlogPostBySlug(
@@ -225,23 +205,17 @@ export async function fetchBlogPostBySlug(
   slug: string,
   revalidate = BLOG_REVALIDATE_SECONDS,
 ): Promise<BlogPost | null> {
-  const url = buildApiUrl(`/api/posts/${encodeURIComponent(slug)}`, {
-    siteId: resolveSiteId(siteId),
+  const res = await fetchSanityBlogBySlug({
+    siteId: toSanitySiteId(resolveSiteId(siteId)),
+    slug,
+    revalidate,
   });
 
-  let payload: BlogPostResponse;
-
-  try {
-    payload = await upstreamFetch<BlogPostResponse>(url, revalidate);
-  } catch {
+  if (!res.success || !res.data) {
     return null;
   }
 
-  if (!payload.success) {
-    return null;
-  }
-
-  return payload.data;
+  return res.data as BlogPost;
 }
 
 export async function fetchAllBlogEntriesForSite(
